@@ -1,0 +1,190 @@
+.container {
+  --ss-max-width: 1300px;
+  --ss-container-padding: 1rem;
+
+  width: min(var(--ss-max-width), 100% - (var(--ss-container-padding) * 2));
+  margin-inline: auto;
+}
+
+.even-columns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.full-height {
+  height: 100%;
+}
+
+.vertical-align-center {
+  align-items: center;
+}
+
+.center-items {
+  text-align: center;
+}
+
+.center-self {
+  margin: 0 auto;
+}
+
+.clr-primary-100 {
+  color: var(--ss-primary-100);
+}
+
+.clr-primary-200 {
+  color: var(--ss-primary-200);
+}
+
+.clr-primary-300 {
+  color: var(--ss-primary-300);
+}
+
+.clr-primary-400 {
+  color: var(--ss-primary-400);
+}
+
+.clr-primary-500 {
+  color: var(--ss-primary-500);
+}
+
+.clr-primary-600 {
+  color: var(--ss-primary-600);
+}
+
+.clr-primary-700 {
+  color: var(--ss-primary-700);
+}
+
+.clr-primary-800 {
+  color: var(--ss-primary-800);
+}
+
+.clr-primary-900 {
+  color: var(--ss-primary-900);
+}
+
+.fw-bold {
+  font-weight: var(--ss-fw-bold);
+}
+.fw-semi-bold {
+  font-weight: var(--ss-fw-semi-bold);
+}
+.fw-regular {
+  font-weight: var(--ss-fw-regular);
+}
+
+.fs-200 {
+  font-size: var(--ss-fs-200);
+}
+.fs-300 {
+  font-size: var(--ss-fs-300);
+}
+.fs-400 {
+  font-size: var(--ss-fs-400);
+}
+.fs-500 {
+  font-size: var(--ss-fs-500);
+}
+.fs-600 {
+  font-size: var(--ss-fs-600);
+}
+.fs-700 {
+  font-size: var(--ss-fs-700);
+}
+.fs-800 {
+  font-size: var(--ss-fs-800);
+}
+
+.padding-block-900 {
+  padding-block: var(--ss-size-900);
+}
+.padding-block-800 {
+  padding-block: var(--ss-size-800);
+}
+.padding-block-700 {
+  padding-block: var(--ss-size-700);
+}
+.padding-block-600 {
+  padding-block: var(--ss-size-600);
+}
+.padding-block-500 {
+  padding-block: var(--ss-size-500);
+}
+.padding-block-400 {
+  padding-block: var(--ss-size-400);
+}
+.padding-block-300 {
+  padding-block: var(--ss-size-300);
+}
+.padding-block-200 {
+  padding-block: var(--ss-size-200);
+}
+
+.padding-inline-800 {
+  padding-inline: var(--ss-size-800);
+}
+.padding-inline-700 {
+  padding-inline: var(--ss-size-700);
+}
+.padding-inline-600 {
+  padding-inline: var(--ss-size-600);
+}
+.padding-inline-500 {
+  padding-inline: var(--ss-size-500);
+}
+
+.padding-bottom-900 {
+  padding-block-end: var(--ss-size-900);
+}
+.padding-bottom-700 {
+  padding-block-end: var(--ss-size-700);
+}
+.padding-bottom-600 {
+  padding-block-end: var(--ss-size-600);
+}
+.padding-bottom-500 {
+  padding-block-end: var(--ss-size-500);
+}
+.padding-bottom-400 {
+  padding-block-end: var(--ss-size-400);
+}
+.padding-bottom-300 {
+  padding-block-end: var(--ss-size-300);
+}
+
+.padding-top-900 {
+  padding-block-start: var(--ss-size-900);
+}
+.padding-top-700 {
+  padding-block-start: var(--ss-size-700);
+}
+.padding-top-600 {
+  padding-block-start: var(--ss-size-600);
+}
+.padding-top-500 {
+  padding-block-start: var(--ss-size-500);
+}
+.padding-top-400 {
+  padding-block-start: var(--ss-size-400);
+}
+.padding-top-300 {
+  padding-block-start: var(--ss-size-300);
+}
+
+.margin-bottom-900 {
+  margin-block-end: var(--ss-size-900);
+}
+.margin-bottom-700 {
+  margin-block-end: var(--ss-size-700);
+}
+.margin-bottom-400 {
+  margin-block-end: var(--ss-size-400);
+}
+
+.margin-top-900 {
+  margin-block-start: var(--ss-size-900);
+}
+
+.margin-block-900 {
+  margin-block: var(--ss-size-900);
+}
