@@ -13,13 +13,19 @@ export const registerSchema = z
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters long')
-      .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(){}\\/+-=|\][:><]).+$/, {
+      .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>?~`/-]).+$/, {
         message:
           'Password must contain at least one uppercase letter, one lowercase letter, one number, one special character'
       }),
-    repeatPassword: z.string().nonempty({ message: 'Please confirm your password' })
+    repeatPassword: z.string()
   })
-  .refine((schema) => schema.password === schema.repeatPassword, {
-    message: 'Passwords do not match',
-    path: ['repeatPassword']
-  })
+  .refine(
+    (schema) => {
+      console.log('validation happens', schema.password === schema.repeatPassword)
+      return schema.password === schema.repeatPassword
+    },
+    {
+      message: 'Passwords do not match',
+      path: ['repeatPassword']
+    }
+  )

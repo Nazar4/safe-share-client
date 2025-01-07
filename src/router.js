@@ -5,24 +5,27 @@ export const ROUTE_NAME_HOME = 'Home'
 export const ROUTE_NAME_LOGIN = 'Login'
 export const ROUTE_NAME_LOGOUT = 'Logout'
 export const ROUTE_NAME_SIGNUP = 'Signup'
+export const ROUTE_NAME_INVITES = 'Invites'
+export const ROUTE_NAME_FILES = 'Files'
+export const ROUTE_NAME_PROFILE = 'Profile'
 
 const mustBeAuthenticated = async (to, from) => {
   const authStore = useAuthStore()
   if (!authStore.isAuthenticated) {
-    return { name: ROUTE_NAME_LOGIN, query: { redirect: to.fullPath } }
+    if (!(await authStore.currentUserPresent()) && to.meta.requiresAuth) {
+      return { name: ROUTE_NAME_LOGIN, query: { redirect: to.fullPath } }
+    }
   }
 }
 
 const mustBeUnauthenticated = async (to, from) => {
   const authStore = useAuthStore()
-  console.log('mustBeUnauthenticated from route', from, 'to route', to, authStore.isAuthenticated, authStore.user)
   if (authStore.isAuthenticated) {
     return from.name ? { name: from.name } : { name: 'Home' }
   }
 }
 
-const logoutAndRedirect = async (to, from) => {
-  console.log('from route', from, 'to route', to)
+const logoutAndRedirect = async () => {
   const authStore = useAuthStore()
   await authStore.requestLogout()
   return { name: ROUTE_NAME_LOGIN }
@@ -50,9 +53,15 @@ const routes = [
   {
     path: '/logout',
     name: ROUTE_NAME_LOGOUT,
-    beforeEnter: logoutAndRedirect,
+    beforeEnter: logoutAndRedirect
+  },
+  {
+    path: '/invites',
+    name: ROUTE_NAME_INVITES,
+    component: () => import('@/views/invites/InvitesView.vue'),
+    beforeEnter: mustBeAuthenticated,
     meta: {
-      hideNavigation: true
+      requiresAuth: true
     }
   },
   // Catch every other unsupported route
@@ -89,15 +98,5 @@ const router = createRouter({
     return { top: 0 }
   }
 })
-
-// router.beforeEach(async (to, from, next) => {
-//   const authStore = useAuthStore()
-
-//   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-//     next({ path: '/login', query: { redirect: to.fullPath } })
-//   } else {
-//     next()
-//   }
-// })
 
 export default router

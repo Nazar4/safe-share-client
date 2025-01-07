@@ -72,7 +72,6 @@ export default [
       indent: ['error', 2, { SwitchCase: 1 }],
       'vue/html-indent': ['error'],
       'vue/multi-word-component-names': ['error'],
-      'prefer-destructuring': ['error'],
       'no-else-return': [
         'error',
         {

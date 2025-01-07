@@ -3,10 +3,9 @@
     <Form
       v-slot="$form"
       :resolver="zodResolver(registerSchema)"
-      :validateOnMount="false"
-      :validateOnBlur="false"
       :validateOnValueUpdate="true"
       :validateOnSubmit="true"
+      :validateOnBlur="true"
       class="signup-form"
       @submit="onFormSubmit"
     >
@@ -19,29 +18,21 @@
       </div>
       <div class="signup-form-field">
         <label for="firstName">First Name</label>
-        <InputText name="firstName" type="text" placeholder="Enter your First Name" fluid />
+        <InputText name="firstName" type="text" placeholder="Enter your First name" fluid />
         <Message v-if="$form.firstName?.invalid" severity="error" size="small" variant="simple">
           {{ $form.firstName.error?.message }}
         </Message>
       </div>
       <div class="signup-form-field">
         <label for="lastName">Last Name</label>
-        <InputText name="lastName" type="text" placeholder="Enter your Last Name" fluid />
+        <InputText name="lastName" type="text" placeholder="Enter your Last name" fluid />
         <Message v-if="$form.lastName?.invalid" severity="error" size="small" variant="simple">
           {{ $form.lastName.error?.message }}
         </Message>
       </div>
       <div class="signup-form-field">
         <label for="password">Password</label>
-        <Password
-          name="password"
-          type="text"
-          placeholder="Enter your password"
-          :feedback="false"
-          toggleMask
-          fluid
-          required
-        >
+        <Password name="password" type="text" placeholder="Enter your password" :feedback="false" toggleMask fluid>
           <template #header>
             <div class="font-semibold text-xm mb-4">Pick a password</div>
           </template>
@@ -69,7 +60,6 @@
           :feedback="false"
           toggleMask
           fluid
-          required
         />
         <Message v-if="$form.repeatPassword?.invalid" severity="error" size="small" variant="simple">
           {{ $form.repeatPassword.error?.message }}
@@ -87,20 +77,21 @@
 
 <script setup>
 import { Form } from '@primevue/forms'
-import { Button, InputText, Message, Password } from 'primevue'
+import { Button, InputText, Message, Password, Divider } from 'primevue'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
 import { registerSchema } from '@/helpers/schemas.js'
 import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.js'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useNotificationStore } from '@/stores/notifications.js'
 import AuthLayout from '@/components/AuthLayout.vue'
+import { registerUser } from '@/services/user.js'
+import { ROUTE_NAME_LOGIN } from '@/router.js'
 
 const loading = ref(false)
 const authStore = useAuthStore()
 const notificationStore = useNotificationStore()
 const router = useRouter()
-const route = useRoute()
 
 // prevent logged in user navigation by explicitly writing URL
 if (authStore.isAuthenticated) {
@@ -108,27 +99,25 @@ if (authStore.isAuthenticated) {
 }
 
 async function onFormSubmit(event) {
-  loading.value = true
   if (event.valid) {
+    loading.value = true
     try {
-      const { email, password } = event.values
-      await authStore.requestLogin(email, password)
-      handleLogin(event.reset)
+      const { email, password, firstName, lastName } = event.values
+      await registerUser({ email, password, firstName, lastName })
+      event.reset() // reset form inputs
+      handleSignup()
     } catch (err) {
-      handleError(err.message)
+      handleError(err.response.data.code)
     }
   }
 }
 
-function handleLogin(resetForm) {
-  resetForm()
+function handleSignup() {
   loading.value = false
-  notificationStore.requestInfo('success', 'login-sucess')
-  const { redirect } = route.params
-  if (redirect) {
-    return router.push(redirect)
-  }
-  return router.push('/')
+  notificationStore.requestInfo('success', 'signup-sucess')
+  notificationStore.requestNotify('info', 'confirm-signup')
+  // redirect to login page
+  return router.push({ name: ROUTE_NAME_LOGIN })
 }
 
 function handleError(message) {

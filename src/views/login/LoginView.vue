@@ -17,15 +17,7 @@
       </div>
       <div class="login-form-field">
         <label for="password">Password</label>
-        <Password
-          name="password"
-          type="text"
-          placeholder="Enter your password"
-          :feedback="false"
-          toggleMask
-          fluid
-          required
-        />
+        <Password name="password" type="text" placeholder="Enter your password" :feedback="false" toggleMask fluid />
         <Message v-if="$form.password?.invalid" severity="error" size="small" variant="simple">
           {{ $form.password.error?.message }}
         </Message>
@@ -64,15 +56,15 @@ async function onFormSubmit(event) {
     try {
       const { email, password } = event.values
       await authStore.requestLogin(email, password)
-      handleLogin(event.reset)
+      event.reset() // reset form inputs
+      handleLogin()
     } catch (err) {
-      handleError(err.message)
+      handleError(err.code)
     }
   }
 }
 
-function handleLogin(resetForm) {
-  resetForm()
+function handleLogin() {
   loading.value = false
   notificationStore.requestInfo('success', 'login-sucess')
   const { redirect } = route.params

@@ -1,6 +1,6 @@
-import { apiRequest, protectedApiRequest } from '@/services/coreApi.js'
+import api from '@/services/api.js'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 export const useAuthStore = defineStore('auth', () => {
   // state
@@ -19,8 +19,19 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('accessToken')
   }
 
-  function getAccessToken() {
-    return localStorage.getItem('accessToken')
+  function currentUserPresent() {
+    return new Promise((resolve) => {
+      const unwatch = watch(
+        user,
+        () => {
+          unwatch()
+          resolve(!!user.value)
+        },
+        { once: true, flush: 'sync' }
+      )
+
+      setTimeout(() => resolve(!!user.value), 2000)
+    })
   }
 
   function setAccessToken(accessToken) {
@@ -33,7 +44,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function requestLogout() {
     try {
-      await protectedApiRequest('/auth/logout')
+      await api.get('/auth/logout')
     } catch (err) {
       console.error(err)
     }
@@ -41,30 +52,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function requestCurrentUser() {
-    const accessToken = getAccessToken()
     try {
-      if (!accessToken) {
-        await requestReauthenticate()
-      }
-      const options = {
-        method: 'GET',
-        headers: new Headers({
-          Authorization: `Bearer ${accessToken}`
-        })
-      }
-      let response = await protectedApiRequest('/auth/me', options)
-      if (response.status === 401) {
-        const refreshed = await requestReauthenticate()
-        if (refreshed) {
-          options.headers.set('Authorization', `Bearer ${getAccessToken()}`)
-          response = await protectedApiRequest('/auth/me', options)
-        }
-      }
-
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data.message)
-      }
+      let { data } = await api.get('/auth/me')
 
       setCurrentUser(data)
     } catch (err) {
@@ -73,40 +62,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function requestReauthenticate() {
-    let refreshed = false
-    try {
-      const response = await apiRequest('/auth/refresh', {
-        method: 'POST',
-        credentials: 'include'
-      })
-      if (response.ok) {
-        const data = await response.json()
-        setAccessToken(data.accessToken)
-        refreshed = true
-      }
-    } catch (err) {
-      console.error('Could not refresh token', err)
-    }
-    return refreshed
-  }
-
   async function handleLogin(email, password) {
     try {
-      const response = await apiRequest('/auth/login', {
-        method: 'POST',
-        headers: new Headers({
-          'Content-Type': 'application/json'
-        }),
-        body: JSON.stringify({
-          email,
-          password
-        })
+      const { data } = await api.post('/auth/login', {
+        email,
+        password
       })
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data.message)
-      }
 
       setAccessToken(data.accessToken)
       await requestCurrentUser()
@@ -121,6 +82,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     requestLogin,
     requestCurrentUser,
-    requestLogout
+    requestLogout,
+    currentUserPresent
   }
 })

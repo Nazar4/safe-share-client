@@ -21,23 +21,16 @@
       </div>
 
       <div v-else>
-        <div class="relative">
-          <button
-            class="focus:outline-none"
-            :class="{
-              'ring-2 ring-blue-500': menuVisible,
-              'hover:ring-2 hover:ring-gray-300': !menuVisible
-            }"
-            @click="toggleMenu"
-          >
-            <i class="pi pi-user text-2xl text-gray-800"></i>
+        <div class="header-menu">
+          <button class="user-menu-button" aria-haspopup="true" aria-controls="overlay_menu" @click="toggleMenu">
+            <i class="pi pi-user user-icon"></i>
+            <span class="user-info">
+              <span class="fw-bold fs-400">{{ `${user.firstName} ${user.lastName}` }}</span>
+              <span class="fs-200">{{ normalizedRole }}</span>
+            </span>
           </button>
 
-          <Menu
-            v-if="menuVisible"
-            :model="menuItems"
-            pt:root:class="absolute right-0 mt-2 w-48 bg-white rounded shadow-md"
-          />
+          <Menu id="overlay_menu" ref="userMenu" :popup="true" :model="menuItems" />
         </div>
       </div>
     </div>
@@ -45,47 +38,58 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { RouterLink, useRouter } from 'vue-router'
 import { Menu, Button } from 'primevue'
-import { ROUTE_NAME_LOGIN, ROUTE_NAME_SIGNUP } from '@/router.js'
+import {
+  ROUTE_NAME_FILES,
+  ROUTE_NAME_INVITES,
+  ROUTE_NAME_LOGIN,
+  ROUTE_NAME_LOGOUT,
+  ROUTE_NAME_PROFILE,
+  ROUTE_NAME_SIGNUP
+} from '@/router.js'
+import { normalizeRole } from '@/helpers/utils.js'
 
 const authStore = useAuthStore()
-const menuVisible = ref(false)
+const userMenu = useTemplateRef('userMenu')
 
-const toggleMenu = () => {
-  menuVisible.value = !menuVisible.value
+const toggleMenu = (event) => {
+  userMenu.value.toggle(event)
 }
 
 const router = useRouter()
+const user = authStore.user
+
+const normalizedRole = computed(() => normalizeRole(user.role))
 
 const menuItems = [
   {
     label: 'Files',
     icon: 'pi pi-folder',
-    command: () => router.push('/files')
+    command: () => router.push({ name: ROUTE_NAME_FILES })
   },
   {
     label: 'Invites',
     icon: 'pi pi-envelope',
-    command: () => router.push('/invites')
+    command: () => router.push({ name: ROUTE_NAME_INVITES })
   },
   {
     label: 'Account Settings',
     icon: 'pi pi-cog',
-    command: () => router.push('/settings')
+    command: () => router.push({ name: ROUTE_NAME_PROFILE })
   },
   { separator: true },
   {
     label: 'Log out',
     icon: 'pi pi-sign-out',
-    command: () => router.push('/logout')
+    command: () => router.push({ name: ROUTE_NAME_LOGOUT })
   }
 ]
 </script>
 
-<style scoped>
+<style scoped lang="css">
 header {
   background-color: var(--ss-primary-200);
 }
@@ -115,6 +119,40 @@ header {
   .header-auth {
     display: flex;
     gap: 0.75rem;
+  }
+
+  .header-menu {
+    .user-menu-button {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      border: 0;
+      background-color: transparent;
+      display: flex;
+      align-items: flex-start;
+      padding: 0.5rem;
+      border-radius: 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease-in;
+
+      &:hover,
+      &:focus-visible {
+        background-color: var(--ss-surface-100);
+      }
+    }
+
+    .user-icon {
+      margin-right: 0.5rem;
+      margin-block: auto;
+      font-size: var(--ss-fs-600);
+      color: var(--ss-primary-600);
+    }
+
+    .user-info {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 }
 </style>

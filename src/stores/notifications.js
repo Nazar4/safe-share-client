@@ -13,13 +13,13 @@ export const useNotificationStore = defineStore('notification', () => {
     contrast: ''
   }
   const successMessages = {
-    'login-sucess': 'Successfully logged in'
+    'login-sucess': 'Successfully logged in',
+    'signup-sucess': 'Successfully created new account',
+    'signup-confirm': 'To confirm registration verify your email, by following the link we have sent you.'
   }
   const errorMessages = {
-    'Invalid credentials': 'Invalid credentials',
-    'Failed to fetch': () => {
-      throw new Error('Server is not responding.')
-    },
+    INVALID_CREDENTIALS: 'Invalid credentials',
+    USER_EXISTS_ERROR: 'User with given email already exists',
     default: 'Server error, Please try again.'
   }
   // // basic info notifies
