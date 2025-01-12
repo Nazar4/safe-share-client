@@ -9,7 +9,7 @@ export const ROUTE_NAME_INVITES = 'Invites'
 export const ROUTE_NAME_FILES = 'Files'
 export const ROUTE_NAME_PROFILE = 'Profile'
 
-const mustBeAuthenticated = async (to, from) => {
+const mustBeAuthenticated = async (to) => {
   const authStore = useAuthStore()
   if (!authStore.isAuthenticated) {
     if (!(await authStore.currentUserPresent()) && to.meta.requiresAuth) {

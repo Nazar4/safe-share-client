@@ -7,6 +7,7 @@ import App from '@/App.vue'
 import '@/assets/styles/main.css'
 import { definePreset } from '@primevue/themes'
 import ToastService from 'primevue/toastservice'
+import ConfirmationService from 'primevue/confirmationservice'
 
 const pinia = createPinia()
 
@@ -35,6 +36,11 @@ const SafeSharePreset = definePreset(Nora, {
     }
   },
   components: {
+    dialog: {
+      title: {
+        fontWeight: '600'
+      }
+    },
     fieldset: {
       legend: {
         border: {
@@ -45,6 +51,27 @@ const SafeSharePreset = definePreset(Nora, {
     inputtext: {
       placeholder: {
         color: '{primary.400}'
+      }
+    },
+    tag: {
+      border: {
+        radius: '{border.radius.md}'
+      },
+      colorScheme: {
+        light: {
+          success: {
+            background: '{green.100}',
+            color: '{green.700}'
+          },
+          warn: {
+            background: '{orange.100}',
+            color: '{orange.700}'
+          },
+          danger: {
+            background: '{red.100}',
+            color: '{red.700}'
+          }
+        }
       }
     }
   }
@@ -71,5 +98,8 @@ app.use(pinia)
 
 // Add Toast Service to vue
 app.use(ToastService)
+
+// Add Confirm Dialog Service to vue
+app.use(ConfirmationService)
 
 app.mount('#app')

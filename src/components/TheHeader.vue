@@ -38,7 +38,7 @@
 </template>
 
 <script setup>
-import { computed, useTemplateRef } from 'vue'
+import { computed, toRef, useTemplateRef } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { RouterLink, useRouter } from 'vue-router'
 import { Menu, Button } from 'primevue'
@@ -60,9 +60,9 @@ const toggleMenu = (event) => {
 }
 
 const router = useRouter()
-const user = authStore.user
+const user = toRef(authStore, 'user', {})
 
-const normalizedRole = computed(() => normalizeRole(user.role))
+const normalizedRole = computed(() => normalizeRole(user.value.role))
 
 const menuItems = [
   {
@@ -91,7 +91,7 @@ const menuItems = [
 
 <style scoped lang="css">
 header {
-  background-color: var(--ss-primary-200);
+  background-color: var(--ss-surface-200);
 }
 
 .header-wrapper {
@@ -133,7 +133,7 @@ header {
       padding: 0.5rem;
       border-radius: 0;
       cursor: pointer;
-      transition: background-color 0.2s ease-in;
+      transition: background-color 0.5s ease-in;
 
       &:hover,
       &:focus-visible {
