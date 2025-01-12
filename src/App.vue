@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from './stores/auth.js'
 import { useNotificationStore } from './stores/notifications.js'
+import { ProgressSpinner } from 'primevue'
 
 const router = useRouter()
 
@@ -51,7 +52,11 @@ if (!authStore.user) {
               <component :is="Component"></component>
             </template>
 
-            <template #fallback> Loading... </template>
+            <template #fallback>
+              <div class="container center-items margin-block-900">
+                <ProgressSpinner aria-label="Loading" stroke-width="3" pt:root:class="loading-spinner" />
+              </div>
+            </template>
           </Suspense>
         </template>
       </RouterView>
@@ -62,4 +67,13 @@ if (!authStore.user) {
   </template>
 </template>
 
-<style scoped lang="css"></style>
+<style scoped lang="css">
+.loading-spinner {
+  height: 200px;
+  width: 200px;
+  --ss-progressspinner-color-1: var(--ss-primary-500);
+  --ss-progressspinner-color-2: var(--ss-primary-500);
+  --ss-progressspinner-color-3: var(--ss-primary-500);
+  --ss-progressspinner-color-4: var(--ss-primary-500);
+}
+</style>

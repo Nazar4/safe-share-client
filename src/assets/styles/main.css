@@ -21,12 +21,12 @@
     --ss-fs-700: 2.5rem;
     --ss-fs-800: 3rem;
 
-    --ss-fs-body: var(--fs-300);
-    --ss-fs-heading: var(--fs-600);
-    --ss-fs-header-nav: var(--fs-300);
-    --ss-fs-footer-nav: var(--fs-300);
-    --ss-fs-list: var(--fs-200);
-    --ss-fs-button: var(--fs-300);
+    --ss-fs-body: var(--ss-fs-300);
+    --ss-fs-heading: var(--ss-fs-600);
+    --ss-fs-header-nav: var(--ss-fs-300);
+    --ss-fs-footer-nav: var(--ss-fs-300);
+    --ss-fs-list: var(--ss-fs-200);
+    --ss-fs-button: var(--ss-fs-300);
 
     --ss-size-100: 0.25rem;
     --ss-size-200: 0.5rem;
@@ -41,7 +41,7 @@
 
   ::selection {
     background: var(--ss-primary-color);
-    color: hsl(0, 0, 100);
+    color: hsl(0, 0%, 100%);
   }
 
   body {
