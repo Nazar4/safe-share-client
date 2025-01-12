@@ -133,7 +133,7 @@ header {
       padding: 0.5rem;
       border-radius: 0;
       cursor: pointer;
-      transition: background-color 0.5s ease-in;
+      transition: background-color 0.2s ease-in;
 
       &:hover,
       &:focus-visible {

@@ -11,7 +11,7 @@
     >
       <div class="signup-form-field">
         <label for="email">Email</label>
-        <InputText name="email" type="text" placeholder="Enter your email" fluid />
+        <InputText name="email" type="email" placeholder="Enter your email" fluid />
         <Message v-if="$form.email?.invalid" severity="error" size="small" variant="simple">
           {{ $form.email.error?.message }}
         </Message>

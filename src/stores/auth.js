@@ -1,3 +1,4 @@
+import { USER_REQUEST_TIMEOUT } from '@/helpers/constants.js'
 import api from '@/services/api.js'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
@@ -30,7 +31,7 @@ export const useAuthStore = defineStore('auth', () => {
         { once: true, flush: 'sync' }
       )
 
-      setTimeout(() => resolve(!!user.value), 2000)
+      setTimeout(() => resolve(!!user.value), USER_REQUEST_TIMEOUT)
     })
   }
 

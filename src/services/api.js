@@ -25,8 +25,6 @@ api.interceptors.request.use(
   (config) => {
     if (config.data && !config.headers['Content-Type']) {
       config.headers['Content-Type'] = 'application/json'
-    } else if (!config.data) {
-      delete config.headers['Content-Type']
     }
 
     return config

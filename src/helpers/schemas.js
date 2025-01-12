@@ -29,3 +29,5 @@ export const registerSchema = z
       path: ['repeatPassword']
     }
   )
+
+export const inviteSchema = z.string().email('Please enter a valid email address')

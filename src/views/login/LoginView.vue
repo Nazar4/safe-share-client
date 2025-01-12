@@ -10,7 +10,7 @@
     >
       <div class="login-form-field">
         <label for="email">Email</label>
-        <InputText name="email" type="text" placeholder="Enter your email" fluid />
+        <InputText name="email" type="email" placeholder="Enter your email" fluid />
         <Message v-if="$form.email?.invalid" severity="error" size="small" variant="simple">
           {{ $form.email.error?.message }}
         </Message>
@@ -38,6 +38,7 @@ import { useAuthStore } from '@/stores/auth.js'
 import { useRoute, useRouter } from 'vue-router'
 import { useNotificationStore } from '@/stores/notifications.js'
 import AuthLayout from '@/components/AuthLayout.vue'
+import { ROUTE_NAME_HOME } from '@/router.js'
 
 const loading = ref(false)
 const authStore = useAuthStore()
@@ -51,15 +52,15 @@ if (authStore.isAuthenticated) {
 }
 
 async function onFormSubmit(event) {
-  loading.value = true
   if (event.valid) {
+    loading.value = true
     try {
       const { email, password } = event.values
       await authStore.requestLogin(email, password)
       event.reset() // reset form inputs
       handleLogin()
     } catch (err) {
-      handleError(err.code)
+      handleError(err.response?.data?.code)
     }
   }
 }
@@ -71,11 +72,11 @@ function handleLogin() {
   if (redirect) {
     return router.push(redirect)
   }
-  return router.push('/')
+  return router.push({ name: ROUTE_NAME_HOME })
 }
 
-function handleError(message) {
-  notificationStore.requestNotify('error', message)
+function handleError(code) {
+  notificationStore.requestNotify('error', code)
   loading.value = false
 }
 </script>

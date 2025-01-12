@@ -12,3 +12,16 @@ export const normalizeRole = (role) => {
   }
   return capitalize(role)
 }
+
+export const formatDate = (dateStr) => {
+  const date = new Date(dateStr)
+  if (isNaN(date)) {
+    throw new Error('Invalid Date string')
+  }
+
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = date.toLocaleString('en-US', { month: 'short' }) // Get short month name
+  const year = date.getFullYear()
+
+  return `${day} ${month} ${year}`
+}
