@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: '0.0.0.0',
-      port: 8081,
+      port: 8082,
       strictPort: true,
       cors: false,
       proxy: {

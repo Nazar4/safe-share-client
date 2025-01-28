@@ -12,7 +12,7 @@ RUN npm ci
 COPY . .
 
 # Expose Vite development server port
-EXPOSE 8081
+EXPOSE 8082
 
 # Command to start Vite in development mode
 CMD ["npm", "run", "dev"]

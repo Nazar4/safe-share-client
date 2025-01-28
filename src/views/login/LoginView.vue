@@ -36,13 +36,13 @@ import { loginSchema } from '@/helpers/schemas.js'
 import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.js'
 import { useRoute, useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notifications.js'
 import AuthLayout from '@/components/AuthLayout.vue'
-import { ROUTE_NAME_HOME } from '@/router.js'
+import { ROUTE_NAME_HOME } from '@/router'
+import { useNotification } from '@/composables/useNotifications.js'
 
 const loading = ref(false)
 const authStore = useAuthStore()
-const notificationStore = useNotificationStore()
+const notifications = useNotification()
 const router = useRouter()
 const route = useRoute()
 
@@ -67,7 +67,7 @@ async function onFormSubmit(event) {
 
 function handleLogin() {
   loading.value = false
-  notificationStore.requestInfo('success', 'login-sucess')
+  notifications.requestInfo({ type: 'success', code: 'login-sucess' })
   const { redirect } = route.params
   if (redirect) {
     return router.push(redirect)
@@ -76,7 +76,7 @@ function handleLogin() {
 }
 
 function handleError(code) {
-  notificationStore.requestNotify('error', code)
+  notifications.requestNotify({ type: 'error', code })
   loading.value = false
 }
 </script>

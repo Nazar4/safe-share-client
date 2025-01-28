@@ -1,0 +1,86 @@
+import { TOAST_LIFETIME } from '@/helpers/constants.js'
+import { useToast } from 'primevue'
+
+export function useNotification() {
+  // Mappings
+  const severityToSummary = {
+    success: 'Success',
+    info: 'Information',
+    warn: 'Warning',
+    error: 'Error',
+    secondary: '',
+    contrast: ''
+  }
+  const successMessages = {
+    'login-sucess': 'Successfully logged in',
+    'signup-sucess': 'Successfully created new account',
+    'signup-confirm': 'To confirm registration verify your email by following the link we sent you.',
+    'rename-sucess': (oldPath, newPath) => `Successfully move from "${oldPath}" to "${newPath}"`,
+    'move-sucess': (oldName, newName) => `Successfully renamed "${oldName}" to "${newName}"`,
+    'remove-sucess': (type, name) => `Successfully removed ${type}: "${name}"`
+  }
+  const errorMessages = {
+    INVALID_CREDENTIALS: 'Invalid credentials',
+    USER_EXISTS_ERROR: 'User with given email already exists',
+    default: 'Server error. Please try again.'
+  }
+
+  const toast = useToast()
+
+  // Helpers
+  const getMessage = (type, code, args) => {
+    let message = undefined
+    if (typeof successMessages[code] === 'function') {
+      message = successMessages[code](...args)
+    } else {
+      message = successMessages[code]
+    }
+    if (type === 'error') {
+      message = typeof errorMessages[code] === 'function' ? errorMessages[code](...args) : errorMessages[code]
+      message ||= errorMessages.default
+    }
+    return message
+  }
+
+  // Methods
+  const requestInfo = ({ type = 'info', code, title }, ...args) => {
+    const message = getMessage(type, code, args)
+    console.log(message, args, type, code)
+    toast.add({
+      severity: type,
+      summary: title || severityToSummary[type],
+      detail: message,
+      group: 'tr',
+      closable: false,
+      life: TOAST_LIFETIME
+    })
+  }
+
+  const requestNotify = ({ type = 'info', code, title }, ...args) => {
+    const message = getMessage(type, code, args)
+    toast.add({
+      severity: type,
+      summary: title || severityToSummary[type],
+      detail: message,
+      group: 'tc',
+      closable: true
+    })
+  }
+
+  const requestConfirm = ({ type = 'info', code, title }, ...args) => {
+    const message = getMessage(type, code, args)
+    toast.add({
+      severity: type,
+      summary: title || severityToSummary[type],
+      detail: message,
+      group: 'tc',
+      closable: false
+    })
+  }
+
+  return {
+    requestInfo,
+    requestNotify,
+    requestConfirm
+  }
+}

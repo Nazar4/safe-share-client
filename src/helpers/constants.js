@@ -7,3 +7,7 @@ export const INVITE_STATUS_TO_SEVERITY = {
   CANCELED: 'danger',
   ACCEPTED: 'success'
 }
+
+export const RENAME_DIRECTORY = 'RENAME'
+export const MOVE_DIRECTORY = 'MOVE'
+export const TYPE_FOLDER = 'Folder'

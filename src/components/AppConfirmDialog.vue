@@ -1,5 +1,5 @@
 <template>
-  <ConfirmDialog :group="$props.group" v-bind="$attrs" :draggable="$props.draggable">
+  <ConfirmDialog :group="$props.group" :draggable="$props.draggable" v-bind="$attrs">
     <template #message="slotProps">
       <div class="dialog-body">
         <i :class="slotProps.message.icon" class="dialog-body__icon"></i>
@@ -46,6 +46,7 @@ defineProps({
 
   .dialog-body__message {
     text-align: center;
+    padding: var(--ss-size-300);
   }
 }
 </style>

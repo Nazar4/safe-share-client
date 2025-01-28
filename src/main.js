@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import router from '@/router'
 import PrimeVue from 'primevue/config'
+import router from '@/router'
 import Nora from '@primevue/themes/nora'
 import App from '@/App.vue'
 import '@/assets/styles/main.css'
@@ -33,6 +33,20 @@ const SafeSharePreset = definePreset(Nora, {
     },
     formField: {
       borderRadius: '{border.radius.md}'
+    },
+    colorScheme: {
+      light: {
+        highlight: {
+          background: '{primary.800}',
+          focusBackground: '{primary.600}'
+        }
+      },
+      dark: {
+        highlight: {
+          background: '{primary.100}',
+          focusBackground: '{primary.300}'
+        }
+      }
     }
   },
   components: {
@@ -71,6 +85,25 @@ const SafeSharePreset = definePreset(Nora, {
             background: '{red.100}',
             color: '{red.700}'
           }
+        }
+      }
+    },
+    paginator: {
+      nav: {
+        button: {
+          border: {
+            radius: '50%'
+          },
+          selected: {
+            background: '{primary.900}'
+          }
+        }
+      }
+    },
+    treetable: {
+      header: {
+        border: {
+          width: '0 0 1px 0'
         }
       }
     }

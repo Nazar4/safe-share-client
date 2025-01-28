@@ -83,14 +83,14 @@ import { registerSchema } from '@/helpers/schemas.js'
 import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.js'
 import { RouterLink, useRouter } from 'vue-router'
-import { useNotificationStore } from '@/stores/notifications.js'
 import AuthLayout from '@/components/AuthLayout.vue'
 import { registerUser } from '@/services/user.js'
-import { ROUTE_NAME_LOGIN } from '@/router.js'
+import { ROUTE_NAME_LOGIN } from '@/router'
+import { useNotification } from '@/composables/useNotifications.js'
 
 const loading = ref(false)
 const authStore = useAuthStore()
-const notificationStore = useNotificationStore()
+const notifications = useNotification()
 const router = useRouter()
 
 // prevent logged in user navigation by explicitly writing URL
@@ -114,14 +114,14 @@ async function onFormSubmit(event) {
 
 function handleSignup() {
   loading.value = false
-  notificationStore.requestInfo('success', 'signup-sucess')
-  notificationStore.requestNotify('info', 'confirm-signup')
+  notifications.requestInfo({ type: 'success', code: 'signup-sucess' })
+  notifications.requestNotify({ type: 'info', code: 'confirm-signup' })
   // redirect to login page
   return router.push({ name: ROUTE_NAME_LOGIN })
 }
 
-function handleError(message) {
-  notificationStore.requestNotify('error', message)
+function handleError(code) {
+  notifications.requestNotify({ type: 'error', code })
   loading.value = false
 }
 </script>

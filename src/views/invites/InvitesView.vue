@@ -42,7 +42,7 @@
               severity="secondary"
               :disabled="data.status.name === 'CANCELED'"
               :aria-expanded="isConfirmDialogVisible"
-              :aria-controls="isConfirmDialogVisible ? 'confirm' : null"
+              :aria-controls="isConfirmDialogVisible ? 'inviteRemove' : null"
               @click="triggerEventCancellationDialog(data)"
             />
             <Button
@@ -53,7 +53,7 @@
               severity="danger"
               :disabled="data.status.name === 'CANCELED'"
               :aria-expanded="isConfirmDialogVisible"
-              :aria-controls="isConfirmDialogVisible ? 'confirm' : null"
+              :aria-controls="isConfirmDialogVisible ? 'inviteRemove' : null"
               @click="triggerEventCancellationDialog(data)"
             />
           </div>
@@ -64,7 +64,7 @@
         invites.</template
       >
     </DataTable>
-    <AppConfirmDialog id="confirm" />
+    <AppConfirmDialog id="inviteRemove" />
     <Dialog
       v-model:visible="inviteDialogVisible"
       modal
@@ -91,7 +91,7 @@
           {{ emailError }}
         </Message>
       </div>
-      <template #footer class="flex justify-end gap-2">
+      <template #footer>
         <Button label="Cancel" severity="secondary" autofocus @click="closeDialog" />
         <Button
           :label="!group && isGeneric ? 'Send Generic' : 'Send'"
@@ -158,9 +158,6 @@ function triggerEventCancellationDialog(invite) {
   showConfirmationDialog({
     header: 'Cancel Invitation',
     message: 'Are you sure you want to cancel this invitation?',
-    defaultFocus: 'accept',
-    acceptLabel: 'Confirm',
-    rejectLabel: 'Cancel',
     accept: async () => {
       try {
         const canceledInvite = await updateInvite(invite.inviteId, { status: 'CANCELED' })

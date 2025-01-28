@@ -43,13 +43,13 @@ import { useAuthStore } from '@/stores/auth'
 import { RouterLink, useRouter } from 'vue-router'
 import { Menu, Button } from 'primevue'
 import {
-  ROUTE_NAME_FILES,
+  ROUTE_NAME_STORAGE,
   ROUTE_NAME_INVITES,
   ROUTE_NAME_LOGIN,
   ROUTE_NAME_LOGOUT,
   ROUTE_NAME_PROFILE,
   ROUTE_NAME_SIGNUP
-} from '@/router.js'
+} from '@/router'
 import { normalizeRole } from '@/helpers/utils.js'
 
 const authStore = useAuthStore()
@@ -68,7 +68,7 @@ const menuItems = [
   {
     label: 'Files',
     icon: 'pi pi-folder',
-    command: () => router.push({ name: ROUTE_NAME_FILES })
+    command: () => router.push({ name: ROUTE_NAME_STORAGE })
   },
   {
     label: 'Invites',

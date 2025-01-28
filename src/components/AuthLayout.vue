@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { ROUTE_NAME_LOGIN, ROUTE_NAME_SIGNUP } from '@/router.js'
+import { ROUTE_NAME_LOGIN, ROUTE_NAME_SIGNUP } from '@/router'
 import { Button } from 'primevue'
 </script>
 

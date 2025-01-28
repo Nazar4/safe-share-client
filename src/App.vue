@@ -6,8 +6,8 @@ import { onErrorCaptured, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from './stores/auth.js'
-import { useNotificationStore } from './stores/notifications.js'
 import { ProgressSpinner } from 'primevue'
+import { useNotification } from './composables/useNotifications.js'
 
 const router = useRouter()
 
@@ -22,7 +22,7 @@ onErrorCaptured((err) => {
     errorHandled = true
     router.push('/home')
   } else {
-    useNotificationStore().requestNotify('error')
+    useNotification().requestNotify({ type: 'error' })
   }
   return !errorHandled
 })

@@ -1,8 +1,6 @@
 import { useConfirm } from 'primevue'
 import { ref, toValue } from 'vue'
 
-export const PrimeVueConfirmSymbol = Symbol()
-
 export function useConfirmationDialog() {
   const isConfirmDialogVisible = ref(false)
   const confirm = useConfirm()
@@ -11,14 +9,15 @@ export function useConfirmationDialog() {
     message: 'Are you sure?',
     header: 'Confirmation',
     icon: 'pi pi-exclamation-circle',
+    defaultFocus: 'accept',
     acceptIcon: 'pi pi-check',
-    acceptLabel: 'Yes',
+    acceptLabel: 'Confirm',
     acceptProps: {
       severity: 'contrast',
       size: 'small'
     },
     rejectIcon: 'pi pi-times',
-    rejectLabel: 'No',
+    rejectLabel: 'Cancel',
     rejectProps: {
       variant: 'outlined',
       size: 'small'
