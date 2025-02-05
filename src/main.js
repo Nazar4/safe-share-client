@@ -106,6 +106,16 @@ const SafeSharePreset = definePreset(Nora, {
           width: '0 0 1px 0'
         }
       }
+    },
+    progressbar: {
+      border: {
+        radius: '{border.radius.md}'
+      }
+    },
+    fileupload: {
+      progressbar: {
+        height: '1.25rem'
+      }
     }
   }
 })

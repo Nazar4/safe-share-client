@@ -2,7 +2,7 @@
   <Dialog v-model:visible="visible" modal :draggable="false" :header="header" v-bind="$attrs" @hide="handleHide">
     <div class="rename-dialog">
       <label for="name" class="fw-semi-bold">Enter new {{ type }} name:</label>
-      <InputText v-model="name" name="name" type="text" autocomplete="off" fluid />
+      <InputText v-model.trim="name" name="name" type="text" autocomplete="off" fluid />
       <Message v-if="validationError" severity="error" size="small" variant="simple">
         {{ validationError }}
       </Message>
@@ -18,6 +18,7 @@
 import { ref, computed, defineExpose } from 'vue'
 import { Button, Dialog, InputText, Message } from 'primevue'
 import { getEntityType } from '../storage-helper.js'
+import { isValidFolderName } from '@/helpers/utils.js'
 
 const visible = ref(false)
 const type = ref('file')
@@ -54,6 +55,10 @@ function handleRename() {
   }
   if (name.value === currentName.value) {
     validationError.value = 'Name must be different from the current name.'
+    return
+  }
+  if (type.value === 'folder' && !isValidFolderName(name.value)) {
+    validationError.value = 'Invalid name. Use only letters, numbers, ., _, or -.'
     return
   }
   dialogController.resolve?.(name.value.trim())

@@ -17,7 +17,14 @@
       </div>
       <div class="login-form-field">
         <label for="password">Password</label>
-        <Password name="password" type="text" placeholder="Enter your password" :feedback="false" toggleMask fluid />
+        <Password
+          name="password"
+          type="password"
+          placeholder="Enter your password"
+          :feedback="false"
+          toggleMask
+          fluid
+        />
         <Message v-if="$form.password?.invalid" severity="error" size="small" variant="simple">
           {{ $form.password.error?.message }}
         </Message>

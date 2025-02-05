@@ -8,6 +8,7 @@ export const INVITE_STATUS_TO_SEVERITY = {
   ACCEPTED: 'success'
 }
 
-export const RENAME_DIRECTORY = 'RENAME'
-export const MOVE_DIRECTORY = 'MOVE'
+export const RENAME_FOLDER = 'RENAME'
+export const MOVE_FOLDER = 'MOVE'
 export const TYPE_FOLDER = 'Folder'
+export const CHUNK_SIZE = 1024 * 1024 * 5 // 5MB

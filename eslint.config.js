@@ -91,24 +91,24 @@ export default [
       quotes: ['error', 'single', { avoidEscape: true, allowTemplateLiterals: true }],
       semi: ['error', 'never'],
       curly: 'error',
-      // 'vue/html-closing-bracket-newline': [
-      //   'error',
-      //   {
-      //     singleline: 'never',
-      //     multiline: 'always'
-      //   }
-      // ],
-      // 'vue/max-attributes-per-line': [
-      //   'error',
-      //   {
-      //     singleline: {
-      //       max: 3
-      //     },
-      //     multiline: {
-      //       max: 1
-      //     }
-      //   }
-      // ],
+      'vue/html-closing-bracket-newline': [
+        'error',
+        {
+          singleline: 'never',
+          multiline: 'always'
+        }
+      ],
+      'vue/max-attributes-per-line': [
+        'error',
+        {
+          singleline: {
+            max: 6
+          },
+          multiline: {
+            max: 1
+          }
+        }
+      ],
       'vue/first-attribute-linebreak': [
         'error',
         {

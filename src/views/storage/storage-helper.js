@@ -36,19 +36,24 @@ export const transformToUISelectFormat = (node, keyPrefix = '0') => {
   return result
 }
 
-export function buildResourceTree(resources) {
-  // .slice(1) is needed to remove root slash
+export function buildResourceTree(resources, directories) {
+  // .slice(1) removes the root slash
   const parsePath = (path) => path.trim().slice(1).split('/')
 
-  const addToTree = (node, pathSegments, resource, currentPath = '') => {
+  // Add a folder or file to the correct position in the tree
+  const addToTree = (node, pathSegments, entity, currentPath = '') => {
     if (pathSegments.length === 0) {
+      // Prevent adding duplicate folders
+      if (entity.type === TYPE_FOLDER) {
+        return
+      }
       node.children.push({
-        id: resource.id,
-        name: resource.name,
-        path: resource.path,
-        size: Number(resource.size),
-        type: resource.type,
-        createdAt: resource.createdAt,
+        id: entity.id || undefined,
+        name: entity.name,
+        path: entity.path,
+        size: entity.size ? Number(entity.size) : 0,
+        type: entity.type || TYPE_FOLDER,
+        createdAt: entity.createdAt || null,
         children: []
       })
       return
@@ -65,13 +70,13 @@ export function buildResourceTree(resources) {
         path: `${currentPath}/${currentSegment}`,
         type: TYPE_FOLDER,
         size: 0,
-        createdAt: null,
+        createdAt: entity.createdAt || null,
         children: []
       }
       node.children.push(folder)
     }
 
-    addToTree(folder, remainingSegments, resource, folder.path)
+    addToTree(folder, remainingSegments, entity, folder.path)
   }
 
   const root = {
@@ -83,6 +88,11 @@ export function buildResourceTree(resources) {
     children: []
   }
 
+  for (const dir of directories) {
+    const pathSegments = dir.path.length !== 1 ? parsePath(dir.path) : []
+    addToTree(root, pathSegments, { ...dir, type: TYPE_FOLDER })
+  }
+
   for (const resource of resources) {
     const pathSegments = resource.path.length !== 1 ? parsePath(resource.path) : []
     addToTree(root, pathSegments, resource)
@@ -91,20 +101,13 @@ export function buildResourceTree(resources) {
   const calculateFolderProperties = (node) => {
     if (node.type === TYPE_FOLDER) {
       let totalSize = 0
-      let oldestDate = null
 
       for (const child of node.children) {
         calculateFolderProperties(child)
         totalSize += Number(child.size)
-        if (child.createdAt) {
-          oldestDate = oldestDate
-            ? new Date(Math.min(new Date(oldestDate), new Date(child.createdAt)))
-            : child.createdAt
-        }
       }
 
       node.size = Number(totalSize)
-      node.createdAt = oldestDate
     }
   }
 
@@ -133,14 +136,14 @@ function isFile(node) {
   return true
 }
 
-export function getNodePathByKey(nodeList, key = '') {
+export function getNodeByKey(nodeList, key = '') {
   for (const node of nodeList) {
     if (node.key === key) {
-      return node.path
+      return node
     }
 
     if (node.children) {
-      const found = getNodePathByKey(node.children, key)
+      const found = getNodeByKey(node.children, key)
       if (found) {
         return found
       }

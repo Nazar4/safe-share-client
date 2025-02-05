@@ -7,26 +7,25 @@
 
       <template #end>
         <div class="storage-action-buttons">
-          <Button label="Create folder" icon="pi pi-folder-plus" class="mr-2" severity="secondary" />
-          <Button label="Upload" icon="pi pi-upload" class="mr-2" severity="info" />
+          <Button
+            label="Create folder"
+            icon="pi pi-folder-plus"
+            class="mr-2"
+            severity="secondary"
+            @click="triggerCreateFolder"
+          />
+          <Button label="Upload" icon="pi pi-upload" class="mr-2" severity="info" @click="triggerUploadFile" />
           <Button label="Remove" icon="pi pi-trash" severity="danger" :disabled="!hasSelection" />
         </div>
       </template>
-
-      <!-- <template #center>
-        <IconField>
-          <InputIcon>
-            <i class="pi pi-search" />
-          </InputIcon>
-          <InputText placeholder="Search" />
-        </IconField>
-      </template> -->
     </Toolbar>
     <TreeTable
       v-model:selectionKeys="selectedKeys"
-      :value="[transformToUIDataFormat(buildResourceTree(resources))]"
+      :value="transformedUIData"
       :expandedKeys="rootKey"
       selectionMode="checkbox"
+      sortField="createdAt"
+      :defaultSortOrder="-1"
       removableSort
       resizableColumns
       rowHover
@@ -44,36 +43,49 @@
           </IconField>
         </div>
       </template>
-      <Column field="name" header="Name" expander style="min-width: 16rem" sortable>
+      <Column field="name" header="Name" expander bodyClass="column-name" sortable>
         <template #filter>
           <InputText
             v-model="filters['name']"
-            pt:root:style="border-color: var(--ss-primary-300)"
+            :pt:root="{ style: 'border-color: var(--ss-primary-300)' }"
             type="text"
             placeholder="Filter by name"
           />
         </template>
+        <template #body="{ node }">
+          <span class="column-name">
+            {{ node.data.name }}
+          </span>
+        </template>
       </Column>
-      <Column field="size" header="Size" style="min-width: 16rem" sortable>
+      <Column field="size" header="Size" sortable>
         <template #body="{ node }">
           {{ formatFileSize(node.data.size) }}
         </template>
       </Column>
-      <Column field="type" header="Type" style="min-width: 16rem">
+      <Column field="type" header="Type">
         <template #body="{ node }">
           {{ node.data.type }}
         </template>
       </Column>
-      <Column field="createdAt" header="Created at" style="min-width: 16rem">
+      <Column field="createdAt" header="Created at" sortable>
         <template #body="{ node }">
           {{ formatDate(node.data.createdAt) }}
         </template>
       </Column>
-      <Column style="min-width: 10rem">
+      <Column
+        :pt="{
+          bodyCellContent: {
+            style: {
+              'justify-content': 'center'
+            }
+          }
+        }"
+      >
         <template #body="{ node }">
-          <div v-if="!isRoot(node.data)" class="column-action-buttons flex flex-wrap gap-2">
+          <div class="column-action-buttons">
             <Button type="button" icon="pi pi-arrows-h" rounded @click="triggerChangeLocation(node.data)" />
-            <Button v-if="node.data.type !== 'Folder'" type="button" icon="pi pi-download" rounded severity="info" />
+            <Button type="button" icon="pi pi-download" rounded severity="info" @click="triggerDownload(node.data)" />
             <Button
               type="button"
               icon="pi pi-pencil"
@@ -99,14 +111,16 @@
         </div>
       </template>
     </TreeTable>
+    <CreateDialog ref="createDialog" :style="{ width: '25rem' }" />
     <RenameDialog ref="renameDialog" :style="{ width: '25rem' }" />
     <MoveDialog ref="moveDialog" :style="{ width: '25rem' }" />
+    <FileUploadDialog ref="fileUploadDialog" />
     <AppConfirmDialog id="recordRemove" />
   </div>
 </template>
 
 <script setup>
-import { getResources, removeResource, updateResource } from '@/services/resources.js'
+import { downloadFile, getResources, removeResource, updateResource } from '@/services/resources.js'
 import { Button, Column, IconField, InputIcon, InputText, Toolbar, TreeTable } from 'primevue'
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import {
@@ -118,12 +132,20 @@ import {
 } from './storage-helper.js'
 import { formatDate, formatFileSize } from '@/helpers/utils.js'
 import RenameDialog from './components/RenameDialog.vue'
-import { MOVE_DIRECTORY, RENAME_DIRECTORY, TYPE_FOLDER } from '@/helpers/constants.js'
-import { removeDirectory, updateDirectory } from '@/services/directories.js'
+import { MOVE_FOLDER, RENAME_FOLDER, TYPE_FOLDER } from '@/helpers/constants.js'
+import {
+  createDirectory,
+  downloadDirectory,
+  getDirectories,
+  removeDirectory,
+  updateDirectory
+} from '@/services/directories.js'
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue'
 import { useConfirmationDialog } from '@/composables/useConfirmationDialog.js'
 import MoveDialog from './components/MoveDialog.vue'
 import { useNotification } from '@/composables/useNotifications.js'
+import FileUploadDialog from './components/FileUploadDialog.vue'
+import CreateDialog from './components/CreateDialog.vue'
 
 const notifications = useNotification()
 const storageType = ref('My Storage') // can also be shared
@@ -132,13 +154,22 @@ const hasSelection = computed(() => Object.keys(selectedKeys.value).length > 0)
 const rootKey = ref({ 0: true })
 const filters = ref({})
 const resources = ref([])
+const folders = ref([])
+const transformedUIData = computed(
+  () => transformToUIDataFormat(buildResourceTree(resources.value, folders.value)).children
+)
+const transformedSelectData = computed(() => [
+  transformToUISelectFormat(filterFiles(buildResourceTree(resources.value, folders.value)))
+])
 const loading = ref(false)
 
 async function fetchResources() {
   loading.value = true
   try {
-    const data = await getResources()
-    resources.value = data
+    const resourcesData = await getResources()
+    const directoriesData = await getDirectories()
+    resources.value = resourcesData
+    folders.value = directoriesData
   } catch (err) {
     console.error('Error loading resources', err)
     resources.value = []
@@ -149,10 +180,6 @@ async function fetchResources() {
 
 function reloadData() {
   fetchResources()
-}
-
-function isRoot(node) {
-  return node.path === '/' && node.type === TYPE_FOLDER
 }
 
 onMounted(() => {
@@ -166,18 +193,36 @@ onMounted(() => {
 //   console.log('unselect node', node)
 // }
 
+const createDialog = useTemplateRef('createDialog')
 const renameDialog = useTemplateRef('renameDialog')
 const moveDialog = useTemplateRef('moveDialog')
+const fileUploadDialog = useTemplateRef('fileUploadDialog')
+
+async function triggerCreateFolder() {
+  try {
+    const { folderName, parentPath } = await createDialog.value.show({
+      folders: transformedSelectData.value
+    })
+    // need to remove trailing slash if root is selected
+    await createDirectory(`${parentPath.length === 1 ? '' : parentPath}/${folderName}`)
+    reloadData()
+    notifications.requestInfo({ type: 'success', code: 'create-folder-sucess' }, folderName)
+  } catch (err) {
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.code })
+    }
+  }
+}
 
 async function triggerChangeLocation(entity) {
   try {
-    const locations = [transformToUISelectFormat(filterFiles(buildResourceTree(resources.value)))]
     const newPath = await moveDialog.value.show({
       entity,
-      locations
+      folders: transformedSelectData.value
     })
     if (entity.type === TYPE_FOLDER) {
-      await updateDirectory(MOVE_DIRECTORY, {
+      await updateDirectory(MOVE_FOLDER, {
         oldPath: entity.path,
         newPath: newPath
       })
@@ -188,7 +233,7 @@ async function triggerChangeLocation(entity) {
       })
       reloadData()
     }
-    notifications.requestInfo({ type: 'success', code: 'move-sucess' }, entity.path, newPath)
+    notifications.requestInfo({ type: 'success', code: 'move-resource-success' }, entity.path, newPath)
   } catch (err) {
     if (err) {
       console.error(err)
@@ -204,7 +249,7 @@ async function triggerRenameRecord(entity) {
       currentName: entity.name
     })
     if (entity.type === TYPE_FOLDER) {
-      await updateDirectory(RENAME_DIRECTORY, {
+      await updateDirectory(RENAME_FOLDER, {
         oldPath: entity.path,
         newPath: `${entity.path.slice(0, entity.path.lastIndexOf('/'))}/${newName}`
       })
@@ -215,7 +260,32 @@ async function triggerRenameRecord(entity) {
       })
       reloadData()
     }
-    notifications.requestInfo({ type: 'success', code: 'rename-sucess' }, entity.name, newName)
+    notifications.requestInfo({ type: 'success', code: 'rename-resource-success' }, entity.name, newName)
+  } catch (err) {
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.code })
+    }
+  }
+}
+
+async function triggerDownload(entity) {
+  try {
+    if (entity.type === TYPE_FOLDER) {
+      await downloadDirectory(entity.path)
+    } else {
+      await downloadFile(entity.id)
+    }
+  } catch (err) {
+    console.error(err)
+    notifications.requestNotify({ type: 'error', code: 'DOWNLOAD_ERROR' })
+  }
+}
+
+async function triggerUploadFile() {
+  try {
+    await fileUploadDialog.value.show()
+    reloadData()
   } catch (err) {
     if (err) {
       console.error(err)
@@ -238,7 +308,11 @@ function triggerRecordRemove(entity) {
         } else {
           await removeResource(entity.id)
         }
-        notifications.requestInfo({ type: 'success', code: 'remove-sucess' }, getEntityType(entity), entity.name)
+        notifications.requestInfo(
+          { type: 'success', code: 'remove-resource-sucess' },
+          getEntityType(entity),
+          entity.name
+        )
         reloadData()
       } catch (err) {
         console.error(err)
@@ -268,7 +342,14 @@ function triggerRecordRemove(entity) {
 
 .column-action-buttons {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--ss-size-200);
+}
+
+.column-name {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 12rem;
 }
 </style>

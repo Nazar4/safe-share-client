@@ -15,13 +15,17 @@ export function useNotification() {
     'login-sucess': 'Successfully logged in',
     'signup-sucess': 'Successfully created new account',
     'signup-confirm': 'To confirm registration verify your email by following the link we sent you.',
-    'rename-sucess': (oldPath, newPath) => `Successfully move from "${oldPath}" to "${newPath}"`,
-    'move-sucess': (oldName, newName) => `Successfully renamed "${oldName}" to "${newName}"`,
-    'remove-sucess': (type, name) => `Successfully removed ${type}: "${name}"`
+    'create-folder-sucess': (name) => `Successfully created folder with name "${name}"`,
+    'rename-resource-success': (oldPath, newPath) => `Successfully moved from "${oldPath}" to "${newPath}"`,
+    'move-resource-success': (oldName, newName) => `Successfully renamed "${oldName}" to "${newName}"`,
+    'remove-resource-sucess': (type, name) => `Successfully removed ${type}: "${name}"`,
+    'upload-resource-sucess': (name) => `Successfully uploaded file "${name}"`
   }
   const errorMessages = {
     INVALID_CREDENTIALS: 'Invalid credentials',
     USER_EXISTS_ERROR: 'User with given email already exists',
+    FILE_UPLOAD_ERROR: 'There was an error during file upload... Please try again later.',
+    DOWNLOAD_ERROR: 'There was an error during download... Please try again later.',
     default: 'Server error. Please try again.'
   }
 
@@ -45,7 +49,6 @@ export function useNotification() {
   // Methods
   const requestInfo = ({ type = 'info', code, title }, ...args) => {
     const message = getMessage(type, code, args)
-    console.log(message, args, type, code)
     toast.add({
       severity: type,
       summary: title || severityToSummary[type],

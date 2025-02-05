@@ -32,7 +32,7 @@
       </div>
       <div class="signup-form-field">
         <label for="password">Password</label>
-        <Password name="password" type="text" placeholder="Enter your password" :feedback="false" toggleMask fluid>
+        <Password name="password" type="password" placeholder="Enter your password" :feedback="false" toggleMask fluid>
           <template #header>
             <div class="font-semibold text-xm mb-4">Pick a password</div>
           </template>

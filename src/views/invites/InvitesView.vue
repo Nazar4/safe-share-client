@@ -60,9 +60,8 @@
         </template>
       </Column>
       <template #footer>
-        In total there {{ pendingInvites > 1 ? 'are' : 'is' }} <strong>{{ pendingInvites }}</strong> pending
-        invites.</template
-      >
+        In total there {{ pendingInvites > 1 ? 'are' : 'is' }} <strong>{{ pendingInvites }}</strong> pending invites.
+      </template>
     </DataTable>
     <AppConfirmDialog id="inviteRemove" />
     <Dialog

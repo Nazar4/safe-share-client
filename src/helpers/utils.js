@@ -44,3 +44,5 @@ export const formatFileSize = (bytes) => {
 
   return `${size} ${units[unitIndex]}`
 }
+
+export const isValidFolderName = (name) => /^[a-zA-Z0-9_\-.]+$/.test(name.trim())

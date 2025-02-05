@@ -11,7 +11,7 @@
       <label for="folder-name" class="fw-semi-bold">Move "{{ entity.name }}" to:</label>
       <TreeSelect
         v-model="selectedFolder"
-        :options="locations"
+        :options="folders"
         :invalid="!!validationError"
         fluid
         name="folder-name"
@@ -33,12 +33,12 @@
 <script setup>
 import { ref, computed, defineExpose } from 'vue'
 import { Button, Dialog, Message, TreeSelect } from 'primevue'
-import { getNodePathByKey } from '../storage-helper.js'
+import { getNodeByKey } from '../storage-helper.js'
 import { TYPE_FOLDER } from '@/helpers/constants.js'
 
 const visible = ref(false)
 const entity = ref(null)
-const locations = ref([])
+const folders = ref([])
 const selectedFolder = ref(null)
 const validationError = ref('')
 const dialogController = { resolve: null, reject: null }
@@ -47,7 +47,7 @@ const isInvalid = computed(() => !selectedFolder.value)
 
 function show(config = {}) {
   entity.value = config.entity
-  locations.value = config.locations
+  folders.value = config.folders
   validationError.value = ''
   visible.value = true
 
@@ -67,14 +67,19 @@ function handleChangeFolder() {
     validationError.value = 'Please select location.'
     return
   }
-  const newPath = getNodePathByKey(locations.value, Object.keys(selectedFolder.value).at(0))
-  const isSubFolder = entity.value.type === TYPE_FOLDER && newPath.startsWith(entity.value.path)
-  if ((newPath && newPath === entity.value.path) || isSubFolder) {
-    validationError.value = `"${entity.value.name}" is already in this folder.`
+  const node = getNodeByKey(folders.value, Object.keys(selectedFolder.value).at(0))
+  if (node) {
+    const isSubFolder = entity.value.type === TYPE_FOLDER && node.path.startsWith(entity.value.path)
+    if ((node.path && node.path === entity.value.path) || isSubFolder) {
+      validationError.value = `"${entity.value.name}" is already in this folder.`
+      return
+    }
+    dialogController.resolve?.(node.path)
+    resetState()
+  } else {
+    validationError.value = `Unexpected error, please try again.`
     return
   }
-  dialogController.resolve?.(newPath)
-  resetState()
 }
 
 function handleCancel() {
@@ -88,6 +93,7 @@ function handleHide() {
 function resetState() {
   visible.value = false
   selectedFolder.value = null
+  folders.value = []
   entity.value = null
   validationError.value = ''
   dialogController.resolve = null
