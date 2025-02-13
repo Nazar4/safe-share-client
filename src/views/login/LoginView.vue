@@ -64,10 +64,10 @@ async function onFormSubmit(event) {
     try {
       const { email, password } = event.values
       await authStore.requestLogin(email, password)
-      event.reset() // reset form inputs
       handleLogin()
+      event.reset() // reset form inputs
     } catch (err) {
-      handleError(err.response?.data?.code)
+      handleError(err.response?.data?.errorCode)
     }
   }
 }
@@ -95,7 +95,7 @@ function handleError(code) {
   gap: var(--ss-size-400);
   width: 320px;
 
-  .signup-form-field {
+  .login-form-field {
     display: flex;
     flex-direction: column;
     gap: var(--ss-size-200);

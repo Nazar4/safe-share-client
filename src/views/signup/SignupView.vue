@@ -2,37 +2,65 @@
   <AuthLayout>
     <Form
       v-slot="$form"
+      :initialValues="{ email: initialEmail }"
       :resolver="zodResolver(registerSchema)"
-      :validateOnValueUpdate="true"
       :validateOnSubmit="true"
       :validateOnBlur="true"
       class="signup-form"
       @submit="onFormSubmit"
     >
-      <div class="signup-form-field">
+      <div class="form-field">
         <label for="email">Email</label>
-        <InputText name="email" type="email" placeholder="Enter your email" fluid />
+        <InputText
+          name="email"
+          type="email"
+          placeholder="Enter your email"
+          fluid
+          :modelValue="$form.email?.value"
+          :defaultValue="initialEmail"
+          :disabled="!!initialEmail"
+        />
         <Message v-if="$form.email?.invalid" severity="error" size="small" variant="simple">
           {{ $form.email.error?.message }}
         </Message>
       </div>
-      <div class="signup-form-field">
+      <div class="form-field">
         <label for="firstName">First Name</label>
-        <InputText name="firstName" type="text" placeholder="Enter your First name" fluid />
+        <InputText
+          name="firstName"
+          type="text"
+          placeholder="Enter your First name"
+          fluid
+          :modelValue="$form.firstName?.value"
+        />
         <Message v-if="$form.firstName?.invalid" severity="error" size="small" variant="simple">
           {{ $form.firstName.error?.message }}
         </Message>
       </div>
-      <div class="signup-form-field">
+      <div class="form-field">
         <label for="lastName">Last Name</label>
-        <InputText name="lastName" type="text" placeholder="Enter your Last name" fluid />
+        <InputText
+          name="lastName"
+          type="text"
+          placeholder="Enter your Last name"
+          fluid
+          :modelValue="$form.lastName?.value"
+        />
         <Message v-if="$form.lastName?.invalid" severity="error" size="small" variant="simple">
           {{ $form.lastName.error?.message }}
         </Message>
       </div>
-      <div class="signup-form-field">
+      <div class="form-field">
         <label for="password">Password</label>
-        <Password name="password" type="password" placeholder="Enter your password" :feedback="false" toggleMask fluid>
+        <Password
+          name="password"
+          type="password"
+          placeholder="Enter your password"
+          :feedback="false"
+          :modelValue="$form.password?.value"
+          toggleMask
+          fluid
+        >
           <template #header>
             <div class="font-semibold text-xm mb-4">Pick a password</div>
           </template>
@@ -51,13 +79,14 @@
           {{ $form.password.error?.message }}
         </Message>
       </div>
-      <div class="signup-form-field">
+      <div class="form-field">
         <label for="repeatPassword">Repeat Password</label>
         <Password
           name="repeatPassword"
           type="text"
           placeholder="Repeat your password"
           :feedback="false"
+          :modelValue="$form.repeatPassword?.value"
           toggleMask
           fluid
         />
@@ -80,18 +109,40 @@ import { Form } from '@primevue/forms'
 import { Button, InputText, Message, Password, Divider } from 'primevue'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
 import { registerSchema } from '@/helpers/schemas.js'
-import { ref } from 'vue'
+import { ref, toRef, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth.js'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/components/AuthLayout.vue'
-import { registerUser } from '@/services/user.js'
-import { ROUTE_NAME_LOGIN } from '@/router'
 import { useNotification } from '@/composables/useNotifications.js'
+import { getInviteById } from '@/services/invites.js'
+import { signupUser } from '@/services/user.js'
+import { ROUTE_NAME_HOME } from '@/router/index.js'
 
 const loading = ref(false)
 const authStore = useAuthStore()
 const notifications = useNotification()
 const router = useRouter()
+const inviteId = toRef(useRoute().query, 'inviteId', '')
+const initialEmail = ref('')
+
+if (inviteId.value && !initialEmail.value) {
+  await getInviteDataById(inviteId.value).catch(() => {})
+}
+
+watch(inviteId, () => {
+  getInviteDataById(inviteId.value)
+})
+
+async function getInviteDataById(id) {
+  if (id) {
+    const inviteData = await getInviteById(id).catch(() => {})
+    if (inviteData && inviteData.status.name === 'PENDING') {
+      initialEmail.value = inviteData.inviteeEmail
+    } else {
+      inviteId.value = ''
+    }
+  }
+}
 
 // prevent logged in user navigation by explicitly writing URL
 if (authStore.isAuthenticated) {
@@ -103,11 +154,11 @@ async function onFormSubmit(event) {
     loading.value = true
     try {
       const { email, password, firstName, lastName } = event.values
-      await registerUser({ email, password, firstName, lastName })
-      event.reset() // reset form inputs
+      await signupUser({ email, password, firstName, lastName }, inviteId.value)
       handleSignup()
+      event.reset() // reset form inputs
     } catch (err) {
-      handleError(err.response.data.code)
+      handleError(err.response?.data?.errorCode)
     }
   }
 }
@@ -115,14 +166,14 @@ async function onFormSubmit(event) {
 function handleSignup() {
   loading.value = false
   notifications.requestInfo({ type: 'success', code: 'signup-sucess' })
-  notifications.requestNotify({ type: 'info', code: 'confirm-signup' })
-  // redirect to login page
-  return router.push({ name: ROUTE_NAME_LOGIN })
+  notifications.requestNotify({ type: 'info', code: 'signup-confirm' })
+  // redirect to home as user needs to confirm email anyway
+  return router.push({ name: ROUTE_NAME_HOME })
 }
 
 function handleError(code) {
-  notifications.requestNotify({ type: 'error', code })
   loading.value = false
+  notifications.requestNotify({ type: 'error', code })
 }
 </script>
 
@@ -133,7 +184,7 @@ function handleError(code) {
   gap: var(--ss-size-400);
   width: 320px;
 
-  .signup-form-field {
+  .form-field {
     display: flex;
     flex-direction: column;
     gap: var(--ss-size-200);

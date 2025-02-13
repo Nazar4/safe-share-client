@@ -116,6 +116,19 @@ const SafeSharePreset = definePreset(Nora, {
       progressbar: {
         height: '1.25rem'
       }
+    },
+    avatar: {
+      xl: {
+        width: '5rem',
+        height: '5rem'
+      }
+    },
+    floatlabel: {
+      css: () => `
+        .p-floatlabel label {
+            transform: translateY(-125%);
+        }
+        `
     }
   }
 })

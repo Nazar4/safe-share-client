@@ -64,8 +64,8 @@ api.interceptors.response.use(
         const newAccessToken = await refreshAccessToken()
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
         return api(originalRequest)
-      } catch (err) {
-        console.error('Failed to refresh token', err)
+      } catch {
+        // no logging
       }
     }
 

@@ -47,7 +47,7 @@ import {
   ROUTE_NAME_INVITES,
   ROUTE_NAME_LOGIN,
   ROUTE_NAME_LOGOUT,
-  ROUTE_NAME_PROFILE,
+  ROUTE_NAME_ACCOUNT,
   ROUTE_NAME_SIGNUP
 } from '@/router'
 import { normalizeRole } from '@/helpers/utils.js'
@@ -62,7 +62,7 @@ const toggleMenu = (event) => {
 const router = useRouter()
 const user = toRef(authStore, 'user', {})
 
-const normalizedRole = computed(() => normalizeRole(user.value.role))
+const normalizedRole = computed(() => normalizeRole(user.value.role?.name))
 
 const menuItems = [
   {
@@ -76,9 +76,9 @@ const menuItems = [
     command: () => router.push({ name: ROUTE_NAME_INVITES })
   },
   {
-    label: 'Account Settings',
+    label: 'Account settings',
     icon: 'pi pi-cog',
-    command: () => router.push({ name: ROUTE_NAME_PROFILE })
+    command: () => router.push({ name: ROUTE_NAME_ACCOUNT })
   },
   { separator: true },
   {

@@ -7,6 +7,7 @@ export function useInviteMemberDialog() {
   const emailError = ref('')
   const inviteDialogVisible = ref(false)
   const isGeneric = ref(false)
+  const sending = ref(false)
 
   function openDialog() {
     inviteDialogVisible.value = true
@@ -17,6 +18,7 @@ export function useInviteMemberDialog() {
     email.value = ''
     emailError.value = ''
     isGeneric.value = false
+    sending.value = false
   }
 
   function validateEmail() {
@@ -37,6 +39,7 @@ export function useInviteMemberDialog() {
         isGeneric.value = true
         return
       }
+      sending.value = true
       return await inviteMember(email.value, isGeneric.value)
     }
   }
@@ -46,6 +49,7 @@ export function useInviteMemberDialog() {
     email,
     emailError,
     isGeneric,
+    sending,
     openDialog,
     closeDialog,
     validateEmail,

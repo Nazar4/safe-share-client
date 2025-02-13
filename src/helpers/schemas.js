@@ -21,7 +21,6 @@ export const registerSchema = z
   })
   .refine(
     (schema) => {
-      console.log('validation happens', schema.password === schema.repeatPassword)
       return schema.password === schema.repeatPassword
     },
     {
@@ -29,5 +28,31 @@ export const registerSchema = z
       path: ['repeatPassword']
     }
   )
+
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, 'Password must be at least 8 characters long')
+      .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+[\]{};':"\\|,.<>?~`/-]).+$/, {
+        message:
+          'Password must contain at least one uppercase letter, one lowercase letter, one number, one special character'
+      }),
+    repeatPassword: z.string()
+  })
+  .refine(
+    (schema) => {
+      return schema.password === schema.repeatPassword
+    },
+    {
+      message: 'Passwords do not match',
+      path: ['repeatPassword']
+    }
+  )
+
+export const profileSchema = z.object({
+  firstName: z.string().min(2, 'First name must be at least 2 characters long'),
+  lastName: z.string().min(2, 'Last name must be at least 2 characters long')
+})
 
 export const inviteSchema = z.string().email('Please enter a valid email address')

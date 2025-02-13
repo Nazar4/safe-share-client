@@ -20,13 +20,17 @@
       :rowsPerPageOptions="[15, 25, 50]"
     >
       <Column field="inviteeEmail" header="Email" style="min-width: 16rem; min-height: 5rem" sortable></Column>
-      <Column field="isGeneric" header="Generic" style="min-width: 8rem"></Column>
-      <Column field="status.name" header="Status" style="min-width: 10rem" sortable>
+      <Column field="isGeneric" header="Generic" style="min-width: 8rem">
+        <template #body="{ data }">
+          <i class="pi" :class="data.isGeneric ? 'pi-check' : 'pi-times'" style="font-size: 1rem"></i>
+        </template>
+      </Column>
+      <Column field="status.name" header="Status" style="min-width: 10rem" sortable sortField="status.priority">
         <template #body="{ data }">
           <Tag :value="data.status.name" :severity="INVITE_STATUS_TO_SEVERITY[data.status.name]" />
         </template>
       </Column>
-      <Column field="sendDate" header="Invited" style="min-width: 12rem" sortable>
+      <Column field="sendDate" header="Invited at" style="min-width: 12rem" sortable>
         <template #body="{ data }">
           {{ formatDate(data.createdAt) }}
         </template>
@@ -91,11 +95,11 @@
         </Message>
       </div>
       <template #footer>
-        <Button label="Cancel" severity="secondary" autofocus @click="closeDialog" />
+        <Button label="Cancel" severity="secondary" autofocus :disabled="sending" @click="closeDialog" />
         <Button
           :label="!group && isGeneric ? 'Send Generic' : 'Send'"
           severity="primary"
-          :disabled="!!emailError || !email"
+          :disabled="!!emailError || !email || sending"
           @click="handleSubmitInvite"
         />
       </template>
@@ -107,7 +111,7 @@
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue'
 import { useConfirmationDialog } from '@/composables/useConfirmationDialog.js'
 import { useInviteMemberDialog } from '@/composables/useInviteMemberDialog.js'
-import { INVITE_STATUS_TO_SEVERITY } from '@/helpers/constants.js'
+import { INVITE_STATUS_TO_PRIORITY, INVITE_STATUS_TO_SEVERITY } from '@/helpers/constants.js'
 import { formatDate } from '@/helpers/utils.js'
 import { getUserGroup } from '@/services/groups.js'
 import { getInvitesForUser, updateInvite } from '@/services/invites.js'
@@ -117,10 +121,28 @@ import { computed, ref, toRef } from 'vue'
 
 const user = toRef(useAuthStore(), 'user', {})
 const group = ref(await getUserGroup(user.value.id).catch(() => null))
-const invites = ref(await getInvitesForUser().catch(() => []))
+const invites = ref(
+  await getInvitesForUser()
+    .then((invites) =>
+      invites.map((invite) => ({
+        ...invite,
+        status: { ...invite.status, priority: INVITE_STATUS_TO_PRIORITY[invite.status.name] }
+      }))
+    )
+    .catch(() => [])
+)
 
-const { inviteDialogVisible, email, emailError, isGeneric, openDialog, closeDialog, validateEmail, submitInvite } =
-  useInviteMemberDialog()
+const {
+  inviteDialogVisible,
+  email,
+  emailError,
+  isGeneric,
+  sending,
+  openDialog,
+  closeDialog,
+  validateEmail,
+  submitInvite
+} = useInviteMemberDialog()
 
 const pendingInvites = computed(() => {
   return invites.value.filter((invite) => invite?.status?.name === 'PENDING').length

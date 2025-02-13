@@ -210,7 +210,7 @@ async function triggerCreateFolder() {
   } catch (err) {
     if (err) {
       console.error(err)
-      notifications.requestNotify({ type: 'error', code: err.response?.data?.code })
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
     }
   }
 }
@@ -237,7 +237,7 @@ async function triggerChangeLocation(entity) {
   } catch (err) {
     if (err) {
       console.error(err)
-      notifications.requestNotify({ type: 'error', code: err.response?.data?.code })
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
     }
   }
 }
@@ -264,7 +264,7 @@ async function triggerRenameRecord(entity) {
   } catch (err) {
     if (err) {
       console.error(err)
-      notifications.requestNotify({ type: 'error', code: err.response?.data?.code })
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
     }
   }
 }
@@ -289,7 +289,7 @@ async function triggerUploadFile() {
   } catch (err) {
     if (err) {
       console.error(err)
-      notifications.requestNotify({ type: 'error', code: err.response?.data?.code })
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
     }
   }
 }
@@ -316,7 +316,7 @@ function triggerRecordRemove(entity) {
         reloadData()
       } catch (err) {
         console.error(err)
-        notifications.requestNotify({ type: 'error', code: err.response?.data?.code })
+        notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
       }
     }
   })

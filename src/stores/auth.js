@@ -45,11 +45,15 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function requestLogout() {
     try {
-      await api.get('/auth/logout')
+      await api.post('/auth/logout', null, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        withCredentials: true
+      })
     } catch (err) {
       console.error(err)
+    } finally {
+      clearAuth()
     }
-    clearAuth()
   }
 
   async function requestCurrentUser() {

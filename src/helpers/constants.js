@@ -7,6 +7,11 @@ export const INVITE_STATUS_TO_SEVERITY = {
   CANCELED: 'danger',
   ACCEPTED: 'success'
 }
+export const INVITE_STATUS_TO_PRIORITY = {
+  ACCEPTED: 1,
+  PENDING: 2,
+  CANCELED: 3
+}
 
 export const RENAME_FOLDER = 'RENAME'
 export const MOVE_FOLDER = 'MOVE'

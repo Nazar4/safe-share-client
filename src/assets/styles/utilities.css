@@ -155,6 +155,9 @@
 .padding-top-900 {
   padding-block-start: var(--ss-size-900);
 }
+.padding-top-800 {
+  padding-block-start: var(--ss-size-800);
+}
 .padding-top-700 {
   padding-block-start: var(--ss-size-700);
 }
@@ -169,6 +172,9 @@
 }
 .padding-top-300 {
   padding-block-start: var(--ss-size-300);
+}
+.padding-top-200 {
+  padding-block-start: var(--ss-size-200);
 }
 
 .margin-bottom-900 {

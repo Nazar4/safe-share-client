@@ -5,9 +5,11 @@ export const ROUTE_NAME_HOME = 'Home'
 export const ROUTE_NAME_LOGIN = 'Login'
 export const ROUTE_NAME_LOGOUT = 'Logout'
 export const ROUTE_NAME_SIGNUP = 'Signup'
+export const ROUTE_NAME_CONFIRM_SIGNUP = 'Confirm Signup'
 export const ROUTE_NAME_INVITES = 'Invites'
 export const ROUTE_NAME_STORAGE = 'Storage'
-export const ROUTE_NAME_PROFILE = 'Profile'
+export const ROUTE_NAME_ACCOUNT = 'Account'
+export const ROUTE_NAME_RESET_PASSWORD = 'Reset Password'
 
 const mustBeAuthenticated = async (to) => {
   const authStore = useAuthStore()
@@ -46,8 +48,18 @@ const routes = [
   },
   {
     path: '/register',
-    name: ROUTE_NAME_SIGNUP,
-    component: () => import('@/views/signup/SignupView.vue'),
+    children: [
+      {
+        path: '',
+        name: ROUTE_NAME_SIGNUP,
+        component: () => import('@/views/signup/SignupView.vue')
+      },
+      {
+        path: '/confirm-email',
+        name: ROUTE_NAME_CONFIRM_SIGNUP,
+        component: () => import('@/views/signup/ConfirmEmailView.vue')
+      }
+    ],
     beforeEnter: mustBeUnauthenticated
   },
   {
@@ -72,6 +84,20 @@ const routes = [
     meta: {
       requiresAuth: true
     }
+  },
+  {
+    path: '/account',
+    name: ROUTE_NAME_ACCOUNT,
+    component: () => import('@/views/account/AccountView.vue'),
+    beforeEnter: mustBeAuthenticated,
+    meta: {
+      requiresAuth: true
+    }
+  },
+  {
+    path: '/reset-password',
+    name: ROUTE_NAME_RESET_PASSWORD,
+    component: () => import('@/views/account/ResetPasswordView.vue')
   },
   // Catch every other unsupported route
   {

@@ -13,19 +13,25 @@ export function useNotification() {
   }
   const successMessages = {
     'login-sucess': 'Successfully logged in',
+    'reset-password-sucess': 'Successfully reset password. You can now login with your new password.',
     'signup-sucess': 'Successfully created new account',
-    'signup-confirm': 'To confirm registration verify your email by following the link we sent you.',
+    'signup-confirm':
+      'To confirm registration verify your email by following the link we sent you in registration email.',
     'create-folder-sucess': (name) => `Successfully created folder with name "${name}"`,
     'rename-resource-success': (oldPath, newPath) => `Successfully moved from "${oldPath}" to "${newPath}"`,
     'move-resource-success': (oldName, newName) => `Successfully renamed "${oldName}" to "${newName}"`,
     'remove-resource-sucess': (type, name) => `Successfully removed ${type}: "${name}"`,
-    'upload-resource-sucess': (name) => `Successfully uploaded file "${name}"`
+    'upload-resource-sucess': (name) => `Successfully uploaded file "${name}"`,
+    'update-profile-sucess': 'Successfully updated profile'
   }
   const errorMessages = {
     INVALID_CREDENTIALS: 'Invalid credentials',
     USER_EXISTS_ERROR: 'User with given email already exists',
     FILE_UPLOAD_ERROR: 'There was an error during file upload... Please try again later.',
     DOWNLOAD_ERROR: 'There was an error during download... Please try again later.',
+    REPEAT_PASSWORD_ERROR: 'Please, use a different password from the one you used before.',
+    'reset-password-email-error': 'Could not send email to reset password. Please try again later.',
+    'reset-password-error': 'Could not send email to reset password. Please try again later.',
     default: 'Server error. Please try again.'
   }
 
