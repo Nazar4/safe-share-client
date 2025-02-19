@@ -1,11 +1,11 @@
 <template>
-  <div class="container margin-block-700">
-    <div class="account-header">
-      <h4 class="account-name">{{ profileName }}</h4>
-      <h1 class="fs-700">Profile and Security</h1>
+  <SettingsLayout>
+    <template #header>
+      <h4 class="profile-name">{{ profileName }}</h4>
+      <h1 class="fs-700 clr-primary-800">Profile and Security</h1>
       <Divider />
-    </div>
-    <div class="account-info">
+    </template>
+    <template #main-content>
       <h3 class="fs-500 fw-semi-bold clr-primary-700">Profile</h3>
       <Form
         v-slot="$form"
@@ -96,13 +96,14 @@
           />
         </div>
       </div>
-    </div>
-    <AppConfirmDialog id="accountDelete" />
-  </div>
+      <AppConfirmDialog id="accountDelete" />
+    </template>
+  </SettingsLayout>
 </template>
 
 <script setup>
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue'
+import SettingsLayout from '@/components/SettingsLayout.vue'
 import { useConfirmationDialog } from '@/composables/useConfirmationDialog.js'
 import { useNotification } from '@/composables/useNotifications.js'
 import { profileSchema } from '@/helpers/schemas.js'
@@ -201,25 +202,11 @@ function triggerAccountDelete() {
 </script>
 
 <style scoped lang="css">
-.account-header {
-  display: flex;
-  flex-flow: column nowrap;
-  gap: var(--ss-size-400);
-  margin-bottom: var(--ss-size-400);
-
-  .account-name {
-    color: var(--ss-primary-600);
-    font-size: var(--ss-fs-400);
-    padding-bottom: var(--ss-size-300);
-    text-transform: uppercase;
-  }
-}
-
-.account-info {
-  display: flex;
-  flex-flow: column nowrap;
-  gap: var(--ss-size-400);
-  align-items: flex-start;
+.profile-name {
+  color: var(--ss-primary-600);
+  font-size: var(--ss-fs-400);
+  padding-bottom: var(--ss-size-300);
+  text-transform: uppercase;
 }
 
 .profile-form {

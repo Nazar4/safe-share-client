@@ -47,8 +47,9 @@ import {
   ROUTE_NAME_INVITES,
   ROUTE_NAME_LOGIN,
   ROUTE_NAME_LOGOUT,
-  ROUTE_NAME_ACCOUNT,
-  ROUTE_NAME_SIGNUP
+  ROUTE_NAME_SIGNUP,
+  ROUTE_NAME_WORKSPACE_SETTINGS,
+  ROUTE_NAME_ACCOUNT_SETTINGS
 } from '@/router'
 import { normalizeRole } from '@/helpers/utils.js'
 
@@ -66,7 +67,7 @@ const normalizedRole = computed(() => normalizeRole(user.value.role?.name))
 
 const menuItems = [
   {
-    label: 'Files',
+    label: 'Storage',
     icon: 'pi pi-folder',
     command: () => router.push({ name: ROUTE_NAME_STORAGE })
   },
@@ -78,7 +79,12 @@ const menuItems = [
   {
     label: 'Account settings',
     icon: 'pi pi-cog',
-    command: () => router.push({ name: ROUTE_NAME_ACCOUNT })
+    command: () => router.push({ name: ROUTE_NAME_ACCOUNT_SETTINGS })
+  },
+  {
+    label: 'Workspace settings',
+    icon: 'pi pi-th-large',
+    command: () => router.push({ name: ROUTE_NAME_WORKSPACE_SETTINGS })
   },
   { separator: true },
   {

@@ -124,11 +124,12 @@ const SafeSharePreset = definePreset(Nora, {
       }
     },
     floatlabel: {
-      css: () => `
-        .p-floatlabel label {
-            transform: translateY(-125%);
-        }
-        `
+      color: '{primary.500}'
+    },
+    textarea: {
+      placeholder: {
+        color: '{primary.500}'
+      }
     }
   }
 })

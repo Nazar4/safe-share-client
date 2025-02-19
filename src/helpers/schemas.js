@@ -55,4 +55,9 @@ export const profileSchema = z.object({
   lastName: z.string().min(2, 'Last name must be at least 2 characters long')
 })
 
+export const workspaceSchema = z.object({
+  name: z.string().min(3, 'Workspace names must be 3 characters or more.'),
+  description: z.string().optional()
+})
+
 export const inviteSchema = z.string().email('Please enter a valid email address')

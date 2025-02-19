@@ -1,6 +1,6 @@
 export const TOAST_LIFETIME = 3000
 export const API_PREFIX = '/safe-share/v1'
-export const USER_REQUEST_TIMEOUT = 3000
+export const USER_REQUEST_TIMEOUT = 1000
 
 export const INVITE_STATUS_TO_SEVERITY = {
   PENDING: 'warn',

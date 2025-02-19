@@ -22,7 +22,8 @@ export function useNotification() {
     'move-resource-success': (oldName, newName) => `Successfully renamed "${oldName}" to "${newName}"`,
     'remove-resource-sucess': (type, name) => `Successfully removed ${type}: "${name}"`,
     'upload-resource-sucess': (name) => `Successfully uploaded file "${name}"`,
-    'update-profile-sucess': 'Successfully updated profile'
+    'update-profile-sucess': 'Successfully updated profile',
+    'create-group-sucess': (groupName) => `Successfully created group: ${groupName}`
   }
   const errorMessages = {
     INVALID_CREDENTIALS: 'Invalid credentials',

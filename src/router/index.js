@@ -8,7 +8,10 @@ export const ROUTE_NAME_SIGNUP = 'Signup'
 export const ROUTE_NAME_CONFIRM_SIGNUP = 'Confirm Signup'
 export const ROUTE_NAME_INVITES = 'Invites'
 export const ROUTE_NAME_STORAGE = 'Storage'
-export const ROUTE_NAME_ACCOUNT = 'Account'
+export const ROUTE_NAME_MEMBERS = 'Group'
+export const ROUTE_NAME_SETTINGS = 'Settings'
+export const ROUTE_NAME_ACCOUNT_SETTINGS = 'Account Settings'
+export const ROUTE_NAME_WORKSPACE_SETTINGS = 'Workspace Settings'
 export const ROUTE_NAME_RESET_PASSWORD = 'Reset Password'
 
 const mustBeAuthenticated = async (to) => {
@@ -86,13 +89,34 @@ const routes = [
     }
   },
   {
-    path: '/account',
-    name: ROUTE_NAME_ACCOUNT,
-    component: () => import('@/views/account/AccountView.vue'),
+    path: '/members',
+    name: ROUTE_NAME_MEMBERS,
+    component: () => import('@/views/members/MembersView.vue'),
     beforeEnter: mustBeAuthenticated,
     meta: {
       requiresAuth: true
     }
+  },
+  {
+    path: '/settings',
+    beforeEnter: mustBeAuthenticated,
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        redirect: { name: ROUTE_NAME_ACCOUNT_SETTINGS }
+      },
+      {
+        path: 'account',
+        name: ROUTE_NAME_ACCOUNT_SETTINGS,
+        component: () => import('@/views/account/AccountView.vue')
+      },
+      {
+        path: 'workspace',
+        name: ROUTE_NAME_WORKSPACE_SETTINGS,
+        component: () => import('@/views/account/WorkSpaceView.vue')
+      }
+    ]
   },
   {
     path: '/reset-password',

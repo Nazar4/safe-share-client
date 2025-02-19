@@ -38,8 +38,12 @@
       <template #header>
         <div class="storage-search">
           <IconField>
-            <InputIcon class="pi pi-search" />
-            <InputText v-model="filters['global']" placeholder="Global Search" />
+            <InputIcon class="pi pi-search clr-primary-400" />
+            <InputText
+              v-model="filters['global']"
+              :pt:root="{ style: 'border-color: var(--ss-primary-400)' }"
+              placeholder="Global Search"
+            />
           </IconField>
         </div>
       </template>
@@ -47,7 +51,7 @@
         <template #filter>
           <InputText
             v-model="filters['name']"
-            :pt:root="{ style: 'border-color: var(--ss-primary-300)' }"
+            :pt:root="{ style: 'border-color: var(--ss-primary-400)' }"
             type="text"
             placeholder="Filter by name"
           />
@@ -122,7 +126,7 @@
 <script setup>
 import { downloadFile, getResources, removeResource, updateResource } from '@/services/resources.js'
 import { Button, Column, IconField, InputIcon, InputText, Toolbar, TreeTable } from 'primevue'
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import {
   buildResourceTree,
   filterFiles,
@@ -177,14 +181,14 @@ async function fetchResources() {
     loading.value = false
   }
 }
+fetchResources()
 
 function reloadData() {
   fetchResources()
 }
 
-onMounted(() => {
-  fetchResources()
-})
+// needed for intial resource load
+
 // function onNodeSelect(node) {
 //   console.log('selected node', node)
 // }

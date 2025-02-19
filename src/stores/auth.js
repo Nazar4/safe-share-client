@@ -67,6 +67,18 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function requestRefreshAccessToken() {
+    try {
+      const response = await api.get('/auth/refresh', { withCredentials: true })
+      if (response) {
+        setAccessToken(response.data.accessToken)
+      }
+    } catch (err) {
+      clearAuth()
+      throw err
+    }
+  }
+
   async function handleLogin(email, password) {
     try {
       const { data } = await api.post('/auth/login', {
@@ -87,6 +99,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     requestLogin,
     requestCurrentUser,
+    requestRefreshAccessToken,
     requestLogout,
     currentUserPresent
   }
