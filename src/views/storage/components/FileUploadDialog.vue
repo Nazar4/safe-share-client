@@ -15,12 +15,8 @@
         customUpload
         :maxFileSize="Infinity"
         :fileLimit="5"
-        @select="onSelectedFiles"
-        @progress="handleProgress"
-        @upload="onUpload"
         @uploader="chunkedFileUpload"
         @clear="handleClear"
-        @remove="handleRemove"
       >
         <template #header="{ chooseCallback, uploadCallback, clearCallback, files }">
           <div class="action-buttons">
@@ -104,13 +100,15 @@ import { useNotification } from '@/composables/useNotifications.js'
 
 const notifications = useNotification()
 const visible = ref(false)
+const isPersonalUpload = ref(true)
 const uploadProgress = ref(0)
 const uploadedFiles = ref([])
 const hasSuccessfulUpload = computed(() => uploadedFiles.value.length > 0)
 const dialogController = { resolve: null, reject: null }
 
-function show() {
+function show(config = {}) {
   visible.value = true
+  isPersonalUpload.value = config.isPersonalUpload || false
 
   let { promise, resolve, reject } = Promise.withResolvers()
   dialogController.resolve = resolve
@@ -126,15 +124,6 @@ function hide() {
 function handleClear() {
   uploadProgress.value = 0
   uploadedFiles.value = []
-}
-
-function handleRemove({ file, files }) {
-  // on single file removal
-  console.log('file removed from queue', file, files)
-}
-
-function onUpload({ xhr, files }) {
-  console.log('onUpload', xhr, files)
 }
 
 async function removeUploadedFile(id) {
@@ -158,7 +147,7 @@ async function chunkedFileUpload({ files }) {
         name: file.name,
         realFilename: file.name,
         size: file.size,
-        isPersonal: true
+        isPersonal: isPersonalUpload.value
       })
 
       await uploadFileInChunks(file, resource.id)
@@ -193,24 +182,6 @@ async function uploadFileInChunks(file, resourceId) {
     uploadProgress.value = Math.floor((i / totalChunks) * 100)
   }
 }
-
-function handleProgress({ progrss }) {
-  console.log('handleProgress', progrss)
-}
-
-function onSelectedFiles({ files }) {
-  console.log('onSelectedFiles', files)
-}
-
-// function onRemoveTemplatingFile(file, removeFileCallback, index) {
-//   removeFileCallback(index)
-//   totalSize.value -= parseInt(formatSize(file.size))
-//   totalSizePercent.value = totalSize.value / 10
-// }
-
-// function handleCancel() {
-//   hide()
-// }
 
 function handleHide() {
   hide()

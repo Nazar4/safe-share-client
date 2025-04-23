@@ -29,23 +29,57 @@
           {{ $form.password.error?.message }}
         </Message>
       </div>
-      <RouterLink class="password-recovery fs-200" to="/password-recover">Forgot Password?</RouterLink>
+      <Button class="password-recovery" label="Forgot Password?" variant="link" @click="openDialog" />
       <Button type="submit" severity="secondary" label="Log in" :loading="loading" />
     </Form>
+    <Dialog
+      v-model:visible="dialogVisible"
+      modal
+      :draggable="false"
+      header="Reset your password"
+      :style="{ width: '25rem' }"
+      @hide="closeDialog"
+    >
+      <div class="invite-member-dialog">
+        <p class="margin-bottom-400">We'll send you instructions to reset your password and get you back on track.</p>
+        <InputText
+          v-model="email"
+          type="email"
+          placeholder="Email"
+          autocomplete="off"
+          :class="{ 'input-invalid': emailError }"
+          fluid
+          @input="validateEmail"
+        />
+        <Message v-if="emailError" severity="error" size="small" variant="simple">
+          {{ emailError }}
+        </Message>
+      </div>
+      <template #footer>
+        <Button label="Cancel" severity="secondary" autofocus :disabled="sending" @click="closeDialog" />
+        <Button
+          label="Email me"
+          severity="primary"
+          :disabled="!!emailError || !email || sending"
+          @click="handleResetPassword"
+        />
+      </template>
+    </Dialog>
   </AuthLayout>
 </template>
 
 <script setup>
 import { Form } from '@primevue/forms'
-import { Button, InputText, Message, Password } from 'primevue'
+import { Button, Dialog, InputText, Message, Password } from 'primevue'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
 import { loginSchema } from '@/helpers/schemas.js'
 import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.js'
 import { useRoute, useRouter } from 'vue-router'
-import AuthLayout from '@/components/AuthLayout.vue'
+import AuthLayout from '@/views/signup/AuthLayout.vue'
 import { ROUTE_NAME_HOME } from '@/router'
 import { useNotification } from '@/composables/useNotifications.js'
+import { useResetPasswordDialog } from '@/composables/useResetPasswordDialog.js'
 
 const loading = ref(false)
 const authStore = useAuthStore()
@@ -75,7 +109,7 @@ async function onFormSubmit(event) {
 function handleLogin() {
   loading.value = false
   notifications.requestInfo({ type: 'success', code: 'login-sucess' })
-  const { redirect } = route.params
+  const { redirect } = route.query
   if (redirect) {
     return router.push(redirect)
   }
@@ -85,6 +119,22 @@ function handleLogin() {
 function handleError(code) {
   notifications.requestNotify({ type: 'error', code })
   loading.value = false
+}
+
+const { dialogVisible, email, emailError, sending, openDialog, closeDialog, validateEmail, submitResetPassword } =
+  useResetPasswordDialog()
+
+async function handleResetPassword() {
+  try {
+    await submitResetPassword()
+    closeDialog()
+    notifications.requestInfo({ type: 'success', code: 'reset-password-email-success' })
+  } catch (err) {
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: 'reset-password-email-error' })
+    }
+  }
 }
 </script>
 
@@ -106,9 +156,18 @@ function handleError(code) {
   }
 
   .password-recovery {
-    text-decoration: underline;
+    font-size: var(--ss-fs-200);
+    font-weight: var(--ss-fw-regular);
     color: var(--ss-primary-500);
-    margin-bottom: var(--ss-size-600);
+    margin-bottom: var(--ss-size-300);
+    padding-left: 0;
+    justify-content: flex-start;
+
+    &:hover,
+    &:focus,
+    &:focus-visible {
+      color: var(--ss-primary-700);
+    }
   }
 }
 </style>

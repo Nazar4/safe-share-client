@@ -2,19 +2,13 @@
   <div class="container margin-block-600">
     <Toolbar class="margin-bottom-700">
       <template #start>
-        <h3 class="fw-bold fs-500 clr-primary-700">{{ storageType }}</h3>
+        <h3 class="fw-bold fs-500 clr-primary-700">{{ storageTitle }}</h3>
       </template>
 
       <template #end>
         <div class="storage-action-buttons">
-          <Button
-            label="Create folder"
-            icon="pi pi-folder-plus"
-            class="mr-2"
-            severity="secondary"
-            @click="triggerCreateFolder"
-          />
-          <Button label="Upload" icon="pi pi-upload" class="mr-2" severity="info" @click="triggerUploadFile" />
+          <Button label="Create folder" icon="pi pi-folder-plus" severity="secondary" @click="triggerCreateFolder" />
+          <Button label="Upload" icon="pi pi-upload" severity="info" @click="triggerUploadFile" />
           <Button label="Remove" icon="pi pi-trash" severity="danger" :disabled="!hasSelection" />
         </div>
       </template>
@@ -24,9 +18,6 @@
       :value="transformedUIData"
       :expandedKeys="rootKey"
       selectionMode="checkbox"
-      sortField="createdAt"
-      :defaultSortOrder="-1"
-      removableSort
       resizableColumns
       rowHover
       :filters="filters"
@@ -36,7 +27,18 @@
       :rowsPerPageOptions="[15, 25, 50]"
     >
       <template #header>
-        <div class="storage-search">
+        <div class="storage-header">
+          <div v-if="hasSharedStorage" class="storage-type-toggle">
+            <label class="fs-400 clr-primary-700" for="storage-type-switch">
+              Switch {{ isSharedStorage ? 'back' : '' }} to {{ storageType }} storage?
+            </label>
+            <ToggleSwitch
+              name="storage-type-switch"
+              :modelValue="isSharedStorage"
+              :tabindex="1"
+              @update:modelValue="toggleStorageType"
+            />
+          </div>
           <IconField>
             <InputIcon class="pi pi-search clr-primary-400" />
             <InputText
@@ -87,10 +89,17 @@
         }"
       >
         <template #body="{ node }">
-          <div class="column-action-buttons">
-            <Button type="button" icon="pi pi-arrows-h" rounded @click="triggerChangeLocation(node.data)" />
+          <div :class="{ 'column-action-buttons': hasAccessToActionButtons }">
             <Button type="button" icon="pi pi-download" rounded severity="info" @click="triggerDownload(node.data)" />
             <Button
+              v-if="hasAccessToActionButtons"
+              type="button"
+              icon="pi pi-arrows-h"
+              rounded
+              @click="triggerChangeLocation(node.data)"
+            />
+            <Button
+              v-if="hasAccessToActionButtons"
               type="button"
               icon="pi pi-pencil"
               rounded
@@ -98,6 +107,7 @@
               @click="triggerRenameRecord(node.data)"
             />
             <Button
+              v-if="hasAccessToActionButtons"
               type="button"
               icon="pi pi-trash"
               rounded
@@ -105,6 +115,14 @@
               :aria-expanded="isConfirmDialogVisible"
               :aria-controls="isConfirmDialogVisible ? 'recordRemove' : null"
               @click="triggerRecordRemove(node.data)"
+            />
+            <Button
+              v-if="node.data.type !== TYPE_FOLDER && hasAccessToActionButtons"
+              type="button"
+              icon="pi pi-link"
+              rounded
+              severity="help"
+              @click="triggerResourceCopyLink(node.data)"
             />
           </div>
         </template>
@@ -118,15 +136,16 @@
     <CreateDialog ref="createDialog" :style="{ width: '25rem' }" />
     <RenameDialog ref="renameDialog" :style="{ width: '25rem' }" />
     <MoveDialog ref="moveDialog" :style="{ width: '25rem' }" />
+    <CopyLinkDialog ref="copyLinkDialog" :style="{ width: '35rem' }" />
     <FileUploadDialog ref="fileUploadDialog" />
     <AppConfirmDialog id="recordRemove" />
   </div>
 </template>
 
 <script setup>
-import { downloadFile, getResources, removeResource, updateResource } from '@/services/resources.js'
-import { Button, Column, IconField, InputIcon, InputText, Toolbar, TreeTable } from 'primevue'
-import { computed, ref, useTemplateRef } from 'vue'
+import { downloadFile, getResourceById, getResources, removeResource, updateResource } from '@/services/resources.js'
+import { Button, Column, IconField, InputIcon, InputText, ToggleSwitch, Toolbar, TreeTable } from 'primevue'
+import { computed, ref, toRef, useTemplateRef, watch } from 'vue'
 import {
   buildResourceTree,
   filterFiles,
@@ -136,7 +155,14 @@ import {
 } from './storage-helper.js'
 import { formatDate, formatFileSize } from '@/helpers/utils.js'
 import RenameDialog from './components/RenameDialog.vue'
-import { MOVE_FOLDER, RENAME_FOLDER, TYPE_FOLDER } from '@/helpers/constants.js'
+import {
+  MOVE_FOLDER,
+  RENAME_FOLDER,
+  ROLE_GROUP_ADMIN,
+  ROLE_USER,
+  STORAGE_TYPES,
+  TYPE_FOLDER
+} from '@/helpers/constants.js'
 import {
   createDirectory,
   downloadDirectory,
@@ -150,28 +176,51 @@ import MoveDialog from './components/MoveDialog.vue'
 import { useNotification } from '@/composables/useNotifications.js'
 import FileUploadDialog from './components/FileUploadDialog.vue'
 import CreateDialog from './components/CreateDialog.vue'
+import CopyLinkDialog from './components/CopyLinkDialog.vue'
+import { getUserGroup } from '@/services/groups.js'
+import { useAuthStore } from '@/stores/auth.js'
+import { useRoute, useRouter } from 'vue-router'
 
 const notifications = useNotification()
-const storageType = ref('My Storage') // can also be shared
+const route = useRoute()
+const router = useRouter()
+const authStore = useAuthStore()
+const user = toRef(authStore, 'user', {})
+
+const storageType = computed(() => route.query.type ?? 'personal')
+const isSharedStorage = computed(() => storageType.value === 'shared')
+
+const storageTitle = ref('Personal Storage')
+const storage = ref(null)
 const selectedKeys = ref({})
 const hasSelection = computed(() => Object.keys(selectedKeys.value).length > 0)
 const rootKey = ref({ 0: true })
 const filters = ref({})
 const resources = ref([])
 const folders = ref([])
+const loading = ref(false)
+
+const hasSharedStorage = computed(() => user.value?.role?.name !== ROLE_USER)
+const isAdmin = computed(() => user.value.role?.name === ROLE_GROUP_ADMIN)
+
+const hasAccessToActionButtons = computed(() => {
+  const isPersonalStorage = hasSharedStorage.value && !isSharedStorage.value
+  const isStorageAdmin = isSharedStorage.value && isAdmin.value
+  return isPersonalStorage || isStorageAdmin
+})
+
 const transformedUIData = computed(
   () => transformToUIDataFormat(buildResourceTree(resources.value, folders.value)).children
 )
 const transformedSelectData = computed(() => [
   transformToUISelectFormat(filterFiles(buildResourceTree(resources.value, folders.value)))
 ])
-const loading = ref(false)
 
 async function fetchResources() {
   loading.value = true
   try {
-    const resourcesData = await getResources()
-    const directoriesData = await getDirectories()
+    const resourcesData = await getResources(!isSharedStorage.value)
+    const directoriesData = await getDirectories(getGroupIdOrDefault())
     resources.value = resourcesData
     folders.value = directoriesData
   } catch (err) {
@@ -187,6 +236,38 @@ function reloadData() {
   fetchResources()
 }
 
+function getGroupIdOrDefault() {
+  return isSharedStorage.value ? storage.value?.id : undefined
+}
+
+watch(storageType, async (newType) => {
+  filters.value = {}
+  if (newType === STORAGE_TYPES.SHARED) {
+    if (!storage.value) {
+      loading.value = true
+      try {
+        storage.value = await getUserGroup(user.value.id)
+        storageTitle.value = storage.value.name
+      } catch (err) {
+        console.error(err)
+        storage.value = null
+      } finally {
+        loading.value = false
+      }
+    } else {
+      storageTitle.value = storage.value.name
+    }
+  } else {
+    storageTitle.value = 'Personal Storage'
+  }
+  reloadData()
+})
+
+function toggleStorageType() {
+  const newType = isSharedStorage.value ? STORAGE_TYPES.PERSONAL : STORAGE_TYPES.SHARED
+  router.replace({ query: { ...route.query, type: newType } })
+}
+
 // needed for intial resource load
 
 // function onNodeSelect(node) {
@@ -200,6 +281,7 @@ function reloadData() {
 const createDialog = useTemplateRef('createDialog')
 const renameDialog = useTemplateRef('renameDialog')
 const moveDialog = useTemplateRef('moveDialog')
+const copyLinkDialog = useTemplateRef('copyLinkDialog')
 const fileUploadDialog = useTemplateRef('fileUploadDialog')
 
 async function triggerCreateFolder() {
@@ -208,7 +290,7 @@ async function triggerCreateFolder() {
       folders: transformedSelectData.value
     })
     // need to remove trailing slash if root is selected
-    await createDirectory(`${parentPath.length === 1 ? '' : parentPath}/${folderName}`)
+    await createDirectory(`${parentPath.length === 1 ? '' : parentPath}/${folderName}`, getGroupIdOrDefault())
     reloadData()
     notifications.requestInfo({ type: 'success', code: 'create-folder-sucess' }, folderName)
   } catch (err) {
@@ -228,7 +310,8 @@ async function triggerChangeLocation(entity) {
     if (entity.type === TYPE_FOLDER) {
       await updateDirectory(MOVE_FOLDER, {
         oldPath: entity.path,
-        newPath: newPath
+        newPath: newPath,
+        groupId: getGroupIdOrDefault()
       })
       reloadData()
     } else {
@@ -255,7 +338,8 @@ async function triggerRenameRecord(entity) {
     if (entity.type === TYPE_FOLDER) {
       await updateDirectory(RENAME_FOLDER, {
         oldPath: entity.path,
-        newPath: `${entity.path.slice(0, entity.path.lastIndexOf('/'))}/${newName}`
+        newPath: `${entity.path.slice(0, entity.path.lastIndexOf('/'))}/${newName}`,
+        groupId: getGroupIdOrDefault()
       })
       reloadData()
     } else {
@@ -276,7 +360,7 @@ async function triggerRenameRecord(entity) {
 async function triggerDownload(entity) {
   try {
     if (entity.type === TYPE_FOLDER) {
-      await downloadDirectory(entity.path)
+      await downloadDirectory(entity.path, getGroupIdOrDefault())
     } else {
       await downloadFile(entity.id)
     }
@@ -286,15 +370,35 @@ async function triggerDownload(entity) {
   }
 }
 
-async function triggerUploadFile() {
+async function triggerResourceCopyLink(entity) {
   try {
-    await fileUploadDialog.value.show()
-    reloadData()
+    const resource = await getResourceById(entity.id)
+    const { resourceLink, accessedByLink, password } = await copyLinkDialog.value.show({
+      entity: resource
+    })
+    if (resourceLink) {
+      await navigator.clipboard.writeText(resourceLink)
+    }
+    await updateResource(entity.id, { publicAccess: accessedByLink, password })
+    notifications.requestInfo({ type: 'success', code: 'copylink-resource-success' })
   } catch (err) {
     if (err) {
       console.error(err)
       notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
     }
+  }
+}
+
+async function triggerUploadFile() {
+  try {
+    await fileUploadDialog.value.show({ isPersonalUpload: !getGroupIdOrDefault() })
+  } catch (err) {
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+    }
+  } finally {
+    reloadData()
   }
 }
 
@@ -308,7 +412,7 @@ function triggerRecordRemove(entity) {
     accept: async () => {
       try {
         if (entity.type === TYPE_FOLDER) {
-          await removeDirectory(entity.path)
+          await removeDirectory(entity.path, getGroupIdOrDefault())
         } else {
           await removeResource(entity.id)
         }
@@ -334,9 +438,15 @@ function triggerRecordRemove(entity) {
   gap: var(--ss-size-300);
 }
 
-.storage-search {
+.storage-header {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+
+  .storage-type-toggle {
+    display: flex;
+    gap: var(--ss-size-300);
+    align-items: center;
+  }
 }
 
 .storage-reload {
@@ -345,9 +455,9 @@ function triggerRecordRemove(entity) {
 }
 
 .column-action-buttons {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--ss-size-200);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  column-gap: var(--ss-size-200);
 }
 
 .column-name {

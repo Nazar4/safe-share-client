@@ -146,7 +146,7 @@ import { useInviteMemberDialog } from '@/composables/useInviteMemberDialog.js'
 import { getInvitesForUser, updateInvite } from '@/services/invites.js'
 import { createGroup, getUserGroup } from '@/services/groups.js'
 import { useWorkspaceSettings } from '@/composables/useWorkspaceSettings.js'
-import SettingsLayout from '@/components/SettingsLayout.vue'
+import SettingsLayout from '@/views/account/SettingsLayout.vue'
 
 const notifications = useNotification()
 const authStore = useAuthStore()

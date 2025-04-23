@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { inviteSchema } from '@/helpers/schemas.js'
+import { emailSchema } from '@/helpers/schemas.js'
 import { inviteMember } from '@/services/invites.js'
 
 export function useInviteMemberDialog() {
@@ -23,7 +23,7 @@ export function useInviteMemberDialog() {
 
   function validateEmail() {
     try {
-      inviteSchema.parse(email.value)
+      emailSchema.parse(email.value)
       emailError.value = ''
     } catch (err) {
       emailError.value = err.errors?.[0]?.message || 'Invalid email.'

@@ -12,7 +12,7 @@ export default [
   },
   {
     name: 'app/files-to-ignore',
-    ignores: ['**/dist/**', '**/node_modules/**', 'migrations/', 'seeds/']
+    ignores: ['**/dist/**', '**/node_modules/**']
   },
   {
     languageOptions: {

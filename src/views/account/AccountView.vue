@@ -103,7 +103,7 @@
 
 <script setup>
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue'
-import SettingsLayout from '@/components/SettingsLayout.vue'
+import SettingsLayout from '@/views/account/SettingsLayout.vue'
 import { useConfirmationDialog } from '@/composables/useConfirmationDialog.js'
 import { useNotification } from '@/composables/useNotifications.js'
 import { profileSchema } from '@/helpers/schemas.js'

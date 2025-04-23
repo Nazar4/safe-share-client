@@ -19,9 +19,9 @@
       <div class="terms-conditions padding-bottom-500">
         <p class="copyright">© 2024 Safe Share All rights reserved</p>
         <div class="terms-links">
-          <RouterLink to="/privacy-policy">Privacy Policy</RouterLink>
+          <RouterLink to="/info-and-support/privacy-policy">Privacy Policy</RouterLink>
           <Divider layout="vertical" />
-          <RouterLink to="/privacy-policy">Terms of Use</RouterLink>
+          <RouterLink to="/info-and-support/service-terms">Terms of Use</RouterLink>
         </div>
       </div>
     </div>
@@ -37,17 +37,15 @@ const navItems = readonly([
     title: 'Products',
     links: [
       { name: 'Overview', value: '/overview' },
-      { name: 'Safe Share', value: '/overview' },
-      { name: 'Pricing', value: '/pricing' }
+      { name: 'Safe Share', value: '/' }
     ]
   },
   {
-    title: 'About us',
+    title: 'Info ans Support',
     links: [
-      { name: 'Privacy Policy', value: '/privacy-policy' },
-      { name: 'Terms of Service', value: '/terms-of-use' },
-      { name: 'Help Center', value: '/help-center' },
-      { name: 'About us', value: '/about-us' }
+      { name: 'Privacy Policy', value: '/info-and-support/privacy-policy' },
+      { name: 'Terms of Service', value: '/info-and-support/service-terms' },
+      { name: 'About us', value: '/info-and-support/about-us' }
     ]
   },
   {

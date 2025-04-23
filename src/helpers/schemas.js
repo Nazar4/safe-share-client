@@ -60,4 +60,4 @@ export const workspaceSchema = z.object({
   description: z.string().optional()
 })
 
-export const inviteSchema = z.string().email('Please enter a valid email address')
+export const emailSchema = z.string().email('Please enter a valid email address')

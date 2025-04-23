@@ -6,7 +6,7 @@
       </template>
 
       <template #end>
-        <Button label="Invite new member" icon="pi pi-plus" @click="openInviteDialog" />
+        <Button label="Invite new member" icon="pi pi-plus" @click="openDialog" />
       </template>
     </Toolbar>
     <DataTable
@@ -147,10 +147,6 @@ const {
 const pendingInvites = computed(() => {
   return invites.value.filter((invite) => invite?.status?.name === 'PENDING').length
 })
-
-function openInviteDialog() {
-  openDialog()
-}
 
 async function handleSubmitInvite() {
   try {

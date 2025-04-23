@@ -103,6 +103,7 @@ function handleError(code) {
 
 <style scoped lang="css">
 .reset-password-page {
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;

@@ -8,11 +8,15 @@ export const ROUTE_NAME_SIGNUP = 'Signup'
 export const ROUTE_NAME_CONFIRM_SIGNUP = 'Confirm Signup'
 export const ROUTE_NAME_INVITES = 'Invites'
 export const ROUTE_NAME_STORAGE = 'Storage'
-export const ROUTE_NAME_MEMBERS = 'Group'
+export const ROUTE_NAME_RESOURCE = 'Resource'
+export const ROUTE_NAME_MEMBERS = 'Members'
 export const ROUTE_NAME_SETTINGS = 'Settings'
 export const ROUTE_NAME_ACCOUNT_SETTINGS = 'Account Settings'
 export const ROUTE_NAME_WORKSPACE_SETTINGS = 'Workspace Settings'
 export const ROUTE_NAME_RESET_PASSWORD = 'Reset Password'
+export const ROUTE_NAME_PRIVACY_POLICY = 'Privacy Policy'
+export const ROUTE_NAME_SERVICE_TERMS = 'Terms of Service'
+export const ROUTE_NAME_ABOUT_US = 'About us'
 
 const mustBeAuthenticated = async (to) => {
   const authStore = useAuthStore()
@@ -51,6 +55,7 @@ const routes = [
   },
   {
     path: '/register',
+    beforeEnter: mustBeUnauthenticated,
     children: [
       {
         path: '',
@@ -62,8 +67,12 @@ const routes = [
         name: ROUTE_NAME_CONFIRM_SIGNUP,
         component: () => import('@/views/signup/ConfirmEmailView.vue')
       }
-    ],
-    beforeEnter: mustBeUnauthenticated
+    ]
+  },
+  {
+    path: '/reset-password',
+    name: ROUTE_NAME_RESET_PASSWORD,
+    component: () => import('@/views/account/ResetPasswordView.vue')
   },
   {
     path: '/logout',
@@ -81,12 +90,22 @@ const routes = [
   },
   {
     path: '/storage',
-    name: ROUTE_NAME_STORAGE,
-    component: () => import('@/views/storage/StorageView.vue'),
     beforeEnter: mustBeAuthenticated,
     meta: {
       requiresAuth: true
-    }
+    },
+    children: [
+      {
+        path: '',
+        name: ROUTE_NAME_STORAGE,
+        component: () => import('@/views/storage/StorageView.vue')
+      },
+      {
+        path: ':resourceId',
+        name: ROUTE_NAME_RESOURCE,
+        component: () => import('@/views/storage/ResourceView.vue')
+      }
+    ]
   },
   {
     path: '/members',
@@ -119,9 +138,24 @@ const routes = [
     ]
   },
   {
-    path: '/reset-password',
-    name: ROUTE_NAME_RESET_PASSWORD,
-    component: () => import('@/views/account/ResetPasswordView.vue')
+    path: '/info-and-support',
+    children: [
+      {
+        path: 'privacy-policy',
+        name: ROUTE_NAME_PRIVACY_POLICY,
+        component: () => import('@/views/info-and-support/PrivacyPolicy.vue')
+      },
+      {
+        path: 'service-terms',
+        name: ROUTE_NAME_SERVICE_TERMS,
+        component: () => import('@/views/info-and-support/ServiceTerms.vue')
+      },
+      {
+        path: 'about-us',
+        name: ROUTE_NAME_ABOUT_US,
+        component: () => import('@/views/info-and-support/AboutUs.vue')
+      }
+    ]
   },
   // Catch every other unsupported route
   {

@@ -14,16 +14,22 @@ export function useNotification() {
   const successMessages = {
     'login-sucess': 'Successfully logged in',
     'reset-password-sucess': 'Successfully reset password. You can now login with your new password.',
+    'reset-password-email-success': 'You have been sent an email with a link to change password.',
     'signup-sucess': 'Successfully created new account',
     'signup-confirm':
       'To confirm registration verify your email by following the link we sent you in registration email.',
     'create-folder-sucess': (name) => `Successfully created folder with name "${name}"`,
     'rename-resource-success': (oldPath, newPath) => `Successfully moved from "${oldPath}" to "${newPath}"`,
     'move-resource-success': (oldName, newName) => `Successfully renamed "${oldName}" to "${newName}"`,
+    'copylink-resource-success': 'Successfully added resource link to clipboard',
+    'copykey-resource-success': 'Successfully added resource key to clipboard',
+    'copy-resource-success': (name) => `Successfully uploaded resource ${name} to your personal storage`,
     'remove-resource-sucess': (type, name) => `Successfully removed ${type}: "${name}"`,
     'upload-resource-sucess': (name) => `Successfully uploaded file "${name}"`,
     'update-profile-sucess': 'Successfully updated profile',
-    'create-group-sucess': (groupName) => `Successfully created group: ${groupName}`
+    'create-group-sucess': (groupName) => `Successfully created group: ${groupName}`,
+    'remove-member-sucess': (email) => `Successfully removed member with email: ${email} from workspace`,
+    'make-admin-member-sucess': (email) => `Successfully changed admin rights to member with email: ${email}`
   }
   const errorMessages = {
     INVALID_CREDENTIALS: 'Invalid credentials',
@@ -31,8 +37,12 @@ export function useNotification() {
     FILE_UPLOAD_ERROR: 'There was an error during file upload... Please try again later.',
     DOWNLOAD_ERROR: 'There was an error during download... Please try again later.',
     REPEAT_PASSWORD_ERROR: 'Please, use a different password from the one you used before.',
+    COPY_ERROR: 'Could not copy resource to your storage. Please try again later.',
     'reset-password-email-error': 'Could not send email to reset password. Please try again later.',
     'reset-password-error': 'Could not send email to reset password. Please try again later.',
+    'remove-member-error': (email) => `Could not remove member with email: ${email}. Please try again later.`,
+    'make-admin-member-error': (email) =>
+      `Could not change admin rights to member with email: ${email}. Please try again later.`,
     default: 'Server error. Please try again.'
   }
 

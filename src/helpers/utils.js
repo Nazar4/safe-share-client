@@ -13,6 +13,14 @@ export const normalizeRole = (role = '') => {
   return capitalize(role)
 }
 
+export const stripRole = (role = '') => {
+  if (role.indexOf('_') !== -1) {
+    const { 1: part2 } = role.split('_')
+    return capitalize(part2)
+  }
+  return capitalize(role)
+}
+
 export const formatDate = (dateStr) => {
   const date = new Date(dateStr)
   if (isNaN(date)) {

@@ -9,6 +9,22 @@ export async function getResourceById(resourceId) {
   return (await api.get(`${API_PREFIX}/resources/${resourceId}`)).data
 }
 
+export async function getResourceByUuid(resourceId, password) {
+  const params = new URLSearchParams()
+  if (password) {
+    params.append('password', password)
+  }
+  return (await api.get(`${API_PREFIX}/resources/public/${resourceId}?${params.toString()}`)).data
+}
+
+export async function copyResourceToAccount(resourceId) {
+  return (
+    await api.post(`${API_PREFIX}/resources/public/${resourceId}/copy`, null, {
+      headers: { 'Content-Type': 'application/json' }
+    })
+  ).data
+}
+
 export async function createResource(resourceData) {
   return (await api.post(`${API_PREFIX}/resources`, resourceData)).data
 }

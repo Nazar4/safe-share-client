@@ -3,14 +3,7 @@
     <div class="container header-wrapper padding-block-500">
       <!-- Logo and Title -->
       <div class="header-logo-section">
-        <img
-          id="logo"
-          alt="Safe Share logo"
-          :src="`/images/safe_share.png`"
-          width="50"
-          height="50"
-          class="header-logo"
-        />
+        <img id="logo" alt="Safe Share logo" src="/images/safe_share.svg" width="50" class="header-logo" />
         <RouterLink to="/" class="header-logo-text fs-800"> Safe Share </RouterLink>
       </div>
 
@@ -38,7 +31,7 @@
 </template>
 
 <script setup>
-import { computed, toRef, useTemplateRef } from 'vue'
+import { computed, ref, toRef, useTemplateRef } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { RouterLink, useRouter } from 'vue-router'
 import { Menu, Button } from 'primevue'
@@ -49,9 +42,11 @@ import {
   ROUTE_NAME_LOGOUT,
   ROUTE_NAME_SIGNUP,
   ROUTE_NAME_WORKSPACE_SETTINGS,
-  ROUTE_NAME_ACCOUNT_SETTINGS
+  ROUTE_NAME_ACCOUNT_SETTINGS,
+  ROUTE_NAME_MEMBERS
 } from '@/router'
 import { normalizeRole } from '@/helpers/utils.js'
+import { ROLE_GROUP_ADMIN, STORAGE_TYPES } from '@/helpers/constants.js'
 
 const authStore = useAuthStore()
 const userMenu = useTemplateRef('userMenu')
@@ -63,13 +58,13 @@ const toggleMenu = (event) => {
 const router = useRouter()
 const user = toRef(authStore, 'user', {})
 
-const normalizedRole = computed(() => normalizeRole(user.value.role?.name))
+const normalizedRole = computed(() => normalizeRole(user.value?.role?.name))
 
-const menuItems = [
+const menuItems = ref([
   {
     label: 'Storage',
     icon: 'pi pi-folder',
-    command: () => router.push({ name: ROUTE_NAME_STORAGE })
+    command: () => router.push({ name: ROUTE_NAME_STORAGE, query: { type: STORAGE_TYPES.PERSONAL } })
   },
   {
     label: 'Invites',
@@ -92,7 +87,15 @@ const menuItems = [
     icon: 'pi pi-sign-out',
     command: () => router.push({ name: ROUTE_NAME_LOGOUT })
   }
-]
+])
+
+if (user.value?.role?.name === ROLE_GROUP_ADMIN) {
+  menuItems.value.splice(2, 0, {
+    label: 'Members',
+    icon: 'pi pi-users',
+    command: () => router.push({ name: ROUTE_NAME_MEMBERS })
+  })
+}
 </script>
 
 <style scoped lang="css">
@@ -115,6 +118,7 @@ header {
 
     .header-logo-text {
       color: var(--ss-primary-color);
+      margin-left: var(--ss-size-300);
 
       &:hover {
         color: var(--ss-primary-400);

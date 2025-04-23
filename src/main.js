@@ -53,6 +53,9 @@ const SafeSharePreset = definePreset(Nora, {
     dialog: {
       title: {
         fontWeight: '600'
+      },
+      border: {
+        radius: '{border.radius.md}'
       }
     },
     fieldset: {
@@ -129,6 +132,11 @@ const SafeSharePreset = definePreset(Nora, {
     textarea: {
       placeholder: {
         color: '{primary.500}'
+      }
+    },
+    toolbar: {
+      border: {
+        radius: '{border.radius.md}'
       }
     }
   }
