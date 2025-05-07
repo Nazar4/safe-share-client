@@ -67,6 +67,7 @@
                   <div>{{ formatFileSize(file.size) }}</div>
                   <Badge value="Completed" severity="success" size="large" />
                   <Button
+                    v-if="isAdminUser"
                     icon="pi pi-times"
                     style="margin-left: auto"
                     outlined
@@ -101,6 +102,7 @@ import { useNotification } from '@/composables/useNotifications.js'
 const notifications = useNotification()
 const visible = ref(false)
 const isPersonalUpload = ref(true)
+const isAdminUser = ref(false)
 const uploadProgress = ref(0)
 const uploadedFiles = ref([])
 const hasSuccessfulUpload = computed(() => uploadedFiles.value.length > 0)
@@ -109,6 +111,7 @@ const dialogController = { resolve: null, reject: null }
 function show(config = {}) {
   visible.value = true
   isPersonalUpload.value = config.isPersonalUpload || false
+  isAdminUser.value = config.isAdmin || config.isPersonalUpload
 
   let { promise, resolve, reject } = Promise.withResolvers()
   dialogController.resolve = resolve
@@ -205,8 +208,6 @@ defineExpose({
 .upload-dialog {
   display: flex;
   flex-direction: column;
-  /* gap: var(--ss-size-300); */
-  /* margin-bottom: var(--ss-size-300); */
 }
 
 .empty-upload {
@@ -215,8 +216,6 @@ defineExpose({
   align-items: center;
   justify-content: center;
   padding-block: 5rem;
-  /* height: 400px;
-  width: 700px; */
 
   .drop-files-icon {
     color: var(--ss-surface-500);

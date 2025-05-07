@@ -9,7 +9,14 @@
         <div class="storage-action-buttons">
           <Button label="Create folder" icon="pi pi-folder-plus" severity="secondary" @click="triggerCreateFolder" />
           <Button label="Upload" icon="pi pi-upload" severity="info" @click="triggerUploadFile" />
-          <Button label="Remove" icon="pi pi-trash" severity="danger" :disabled="!hasSelection" />
+          <Button
+            v-if="isAdmin || !isSharedStorage"
+            label="Remove"
+            icon="pi pi-trash"
+            severity="danger"
+            :disabled="!hasSelection"
+            @click="triggerSelectionRemove"
+          />
         </div>
       </template>
     </Toolbar>
@@ -30,7 +37,7 @@
         <div class="storage-header">
           <div v-if="hasSharedStorage" class="storage-type-toggle">
             <label class="fs-400 clr-primary-700" for="storage-type-switch">
-              Switch {{ isSharedStorage ? 'back' : '' }} to {{ storageType }} storage?
+              Switch {{ isSharedStorage ? 'back to personal' : 'to shared' }} storage?
             </label>
             <ToggleSwitch
               name="storage-type-switch"
@@ -74,9 +81,14 @@
           {{ node.data.type }}
         </template>
       </Column>
-      <Column field="createdAt" header="Created at" sortable>
+      <Column field="createdAt" header="Uploaded at" sortable>
         <template #body="{ node }">
           {{ formatDate(node.data.createdAt) }}
+        </template>
+      </Column>
+      <Column v-if="isSharedStorage" field="owner" header="Owner">
+        <template #body="{ node }">
+          {{ node.data.owner }}
         </template>
       </Column>
       <Column
@@ -89,17 +101,17 @@
         }"
       >
         <template #body="{ node }">
-          <div :class="{ 'column-action-buttons': hasAccessToActionButtons }">
+          <div :class="{ 'column-action-buttons': hasAccessToActionButtons(node.data.id) }">
             <Button type="button" icon="pi pi-download" rounded severity="info" @click="triggerDownload(node.data)" />
             <Button
-              v-if="hasAccessToActionButtons"
+              v-if="hasAccessToActionButtons(node.data.id)"
               type="button"
               icon="pi pi-arrows-h"
               rounded
               @click="triggerChangeLocation(node.data)"
             />
             <Button
-              v-if="hasAccessToActionButtons"
+              v-if="hasAccessToActionButtons(node.data.id)"
               type="button"
               icon="pi pi-pencil"
               rounded
@@ -107,7 +119,7 @@
               @click="triggerRenameRecord(node.data)"
             />
             <Button
-              v-if="hasAccessToActionButtons"
+              v-if="hasAccessToActionButtons(node.data.id)"
               type="button"
               icon="pi pi-trash"
               rounded
@@ -117,7 +129,7 @@
               @click="triggerRecordRemove(node.data)"
             />
             <Button
-              v-if="node.data.type !== TYPE_FOLDER && hasAccessToActionButtons"
+              v-if="node.data.type !== TYPE_FOLDER && hasAccessToActionButtons(node.data.id)"
               type="button"
               icon="pi pi-link"
               rounded
@@ -150,6 +162,7 @@ import {
   buildResourceTree,
   filterFiles,
   getEntityType,
+  getNodeByKey,
   transformToUIDataFormat,
   transformToUISelectFormat
 } from './storage-helper.js'
@@ -203,11 +216,14 @@ const loading = ref(false)
 const hasSharedStorage = computed(() => user.value?.role?.name !== ROLE_USER)
 const isAdmin = computed(() => user.value.role?.name === ROLE_GROUP_ADMIN)
 
-const hasAccessToActionButtons = computed(() => {
-  const isPersonalStorage = hasSharedStorage.value && !isSharedStorage.value
-  const isStorageAdmin = isSharedStorage.value && isAdmin.value
-  return isPersonalStorage || isStorageAdmin
-})
+function hasAccessToActionButtons(resourceId) {
+  const resource = resources.value.find(({ id }) => id === resourceId)
+  if (!resource) {
+    // either admin or personal storage directory
+    return (isSharedStorage.value && isAdmin.value) || !isSharedStorage.value
+  }
+  return resource.creator.id === user.value.id
+}
 
 const transformedUIData = computed(
   () => transformToUIDataFormat(buildResourceTree(resources.value, folders.value)).children
@@ -240,35 +256,37 @@ function getGroupIdOrDefault() {
   return isSharedStorage.value ? storage.value?.id : undefined
 }
 
-watch(storageType, async (newType) => {
-  filters.value = {}
-  if (newType === STORAGE_TYPES.SHARED) {
-    if (!storage.value) {
-      loading.value = true
-      try {
-        storage.value = await getUserGroup(user.value.id)
+watch(
+  storageType,
+  async (newType) => {
+    filters.value = {}
+    if (newType === STORAGE_TYPES.SHARED) {
+      if (!storage.value) {
+        loading.value = true
+        try {
+          storage.value = await getUserGroup(user.value.id)
+          storageTitle.value = storage.value.name
+        } catch (err) {
+          console.error(err)
+          storage.value = null
+        } finally {
+          loading.value = false
+        }
+      } else {
         storageTitle.value = storage.value.name
-      } catch (err) {
-        console.error(err)
-        storage.value = null
-      } finally {
-        loading.value = false
       }
     } else {
-      storageTitle.value = storage.value.name
+      storageTitle.value = 'Personal Storage'
     }
-  } else {
-    storageTitle.value = 'Personal Storage'
-  }
-  reloadData()
-})
+    reloadData()
+  },
+  { immediate: true }
+)
 
 function toggleStorageType() {
   const newType = isSharedStorage.value ? STORAGE_TYPES.PERSONAL : STORAGE_TYPES.SHARED
   router.replace({ query: { ...route.query, type: newType } })
 }
-
-// needed for intial resource load
 
 // function onNodeSelect(node) {
 //   console.log('selected node', node)
@@ -391,7 +409,7 @@ async function triggerResourceCopyLink(entity) {
 
 async function triggerUploadFile() {
   try {
-    await fileUploadDialog.value.show({ isPersonalUpload: !getGroupIdOrDefault() })
+    await fileUploadDialog.value.show({ isPersonalUpload: !isSharedStorage.value, isAdmin: isAdmin.value })
   } catch (err) {
     if (err) {
       console.error(err)
@@ -403,6 +421,55 @@ async function triggerUploadFile() {
 }
 
 const { isConfirmDialogVisible, showConfirmationDialog } = useConfirmationDialog()
+
+async function removeBySelectedKeys() {
+  try {
+    const entriesToBeRemoved = Object.entries(selectedKeys.value)
+      .filter(([, value]) => !value.partialChecked && value.checked)
+      .toSorted(([key1], [key2]) => key1.length - key2.length)
+    const removedFolderPathes = []
+    for (const [key] of entriesToBeRemoved) {
+      const { data } = getNodeByKey(transformedUIData.value, key)
+      const isAlreadyRemovedWithinFolder = removedFolderPathes.find(
+        (path) => data.path === path || data.path.startsWith(path + '/') // need trailing slash to prevent /test12 from not being removed if we have /test
+      )
+      if (data.type === TYPE_FOLDER) {
+        removedFolderPathes.push(data.path)
+        await removeDirectory(data.path, getGroupIdOrDefault())
+      } else if (!isAlreadyRemovedWithinFolder) {
+        await removeResource(data.id)
+      }
+    }
+  } catch (err) {
+    console.error(err)
+    notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+  } finally {
+    reloadData()
+    selectedKeys.value = {}
+  }
+}
+
+function getSelectedResourceNames() {
+  const entriesToBeRemoved = Object.entries(selectedKeys.value)
+    .filter(([, value]) => !value.partialChecked && value.checked)
+    .toSorted(([key1], [key2]) => key1.length - key2.length)
+  const result = new Array(entriesToBeRemoved.length)
+  let index = 0
+  for (const [selectedKey] of entriesToBeRemoved) {
+    const { data } = getNodeByKey(transformedUIData.value, selectedKey)
+    result[index++] = data.name
+  }
+  return result.join(', ')
+}
+
+function triggerSelectionRemove() {
+  showConfirmationDialog({
+    header: 'Remove selected resources',
+    message: `Are you sure you want to remove: ${getSelectedResourceNames()}?`,
+    acceptLabel: 'Remove',
+    accept: removeBySelectedKeys
+  })
+}
 
 function triggerRecordRemove(entity) {
   showConfirmationDialog({

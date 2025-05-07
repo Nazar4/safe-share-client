@@ -31,7 +31,7 @@
 </template>
 
 <script setup>
-import { computed, ref, toRef, useTemplateRef } from 'vue'
+import { computed, ref, toRef, useTemplateRef, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { RouterLink, useRouter } from 'vue-router'
 import { Menu, Button } from 'primevue'
@@ -46,7 +46,7 @@ import {
   ROUTE_NAME_MEMBERS
 } from '@/router'
 import { normalizeRole } from '@/helpers/utils.js'
-import { ROLE_GROUP_ADMIN, STORAGE_TYPES } from '@/helpers/constants.js'
+import { STORAGE_TYPES } from '@/helpers/constants.js'
 
 const authStore = useAuthStore()
 const userMenu = useTemplateRef('userMenu')
@@ -57,8 +57,6 @@ const toggleMenu = (event) => {
 
 const router = useRouter()
 const user = toRef(authStore, 'user', {})
-
-const normalizedRole = computed(() => normalizeRole(user.value?.role?.name))
 
 const menuItems = ref([
   {
@@ -89,13 +87,22 @@ const menuItems = ref([
   }
 ])
 
-if (user.value?.role?.name === ROLE_GROUP_ADMIN) {
-  menuItems.value.splice(2, 0, {
-    label: 'Members',
-    icon: 'pi pi-users',
-    command: () => router.push({ name: ROUTE_NAME_MEMBERS })
-  })
-}
+const normalizedRole = computed(() => normalizeRole(user.value?.role?.name))
+watch(
+  normalizedRole,
+  (newRole) => {
+    if (newRole === 'Group Admin' && !menuItems.value.find(({ label }) => label === 'Members')) {
+      menuItems.value.splice(2, 0, {
+        label: 'Members',
+        icon: 'pi pi-users',
+        command: () => router.push({ name: ROUTE_NAME_MEMBERS })
+      })
+    } else if (menuItems.value.find(({ label }) => label === 'Members')) {
+      menuItems.value.splice(2, 1)
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped lang="css">

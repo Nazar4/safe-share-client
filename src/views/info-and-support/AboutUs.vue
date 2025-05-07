@@ -51,7 +51,7 @@ import InfoSupportLayout from './InfoSupportLayout.vue'
   align-items: center;
   margin: var(--ss-size-700);
   font-size: var(--ss-fs-700);
-  color: var(--ss-fs-900);
+  color: var(--ss-primary-900);
 }
 
 .about-us-content {

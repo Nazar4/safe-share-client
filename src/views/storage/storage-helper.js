@@ -9,7 +9,8 @@ export const transformToUIDataFormat = (node, keyPrefix = '0') => {
       path: node.path,
       size: Number(node.size),
       type: node.type,
-      createdAt: node.createdAt
+      createdAt: node.createdAt,
+      owner: node.owner
     }
   }
   if (node.children && node.children.length > 0) {
@@ -54,6 +55,7 @@ export function buildResourceTree(resources, directories) {
         size: entity.size ? Number(entity.size) : 0,
         type: entity.type || TYPE_FOLDER,
         createdAt: entity.createdAt || null,
+        owner: entity.creator ? `${entity.creator.firstName} ${entity.creator.lastName}` : '',
         children: []
       })
       return

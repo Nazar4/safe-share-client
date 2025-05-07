@@ -27,3 +27,4 @@ user.name
 *.njsproj
 *.sln
 *.sw?
+.DS_Store

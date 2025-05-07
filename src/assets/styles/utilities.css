@@ -63,6 +63,10 @@
   color: var(--ss-primary-900);
 }
 
+.bg-clr-custom {
+  background-color: var(--ss-bg-color, transparent);
+}
+
 .fw-bold {
   font-weight: var(--ss-fw-bold);
 }
