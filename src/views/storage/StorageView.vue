@@ -17,6 +17,13 @@
             :disabled="!hasSelection"
             @click="triggerSelectionRemove"
           />
+          <Button
+            label="Share resources"
+            icon="pi pi-envelope"
+            severity="success"
+            :disabled="!hasSelection"
+            @click="triggerSendEmail"
+          />
         </div>
       </template>
     </Toolbar>
@@ -150,12 +157,20 @@
     <MoveDialog ref="moveDialog" :style="{ width: '25rem' }" />
     <CopyLinkDialog ref="copyLinkDialog" :style="{ width: '35rem' }" />
     <FileUploadDialog ref="fileUploadDialog" />
+    <SendEmailDialog ref="sendEmailDialog" />
     <AppConfirmDialog id="recordRemove" />
   </div>
 </template>
 
 <script setup>
-import { downloadFile, getResourceById, getResources, removeResource, updateResource } from '@/services/resources.js'
+import {
+  downloadFile,
+  getResourceById,
+  getResources,
+  removeResource,
+  shareResources,
+  updateResource
+} from '@/services/resources.js'
 import { Button, Column, IconField, InputIcon, InputText, ToggleSwitch, Toolbar, TreeTable } from 'primevue'
 import { computed, ref, toRef, useTemplateRef, watch } from 'vue'
 import {
@@ -193,6 +208,7 @@ import CopyLinkDialog from './components/CopyLinkDialog.vue'
 import { getUserGroup } from '@/services/groups.js'
 import { useAuthStore } from '@/stores/auth.js'
 import { useRoute, useRouter } from 'vue-router'
+import SendEmailDialog from './components/SendEmailDialog.vue'
 
 const notifications = useNotification()
 const route = useRoute()
@@ -286,6 +302,7 @@ watch(
 function toggleStorageType() {
   const newType = isSharedStorage.value ? STORAGE_TYPES.PERSONAL : STORAGE_TYPES.SHARED
   router.replace({ query: { ...route.query, type: newType } })
+  selectedKeys.value = {}
 }
 
 // function onNodeSelect(node) {
@@ -301,6 +318,7 @@ const renameDialog = useTemplateRef('renameDialog')
 const moveDialog = useTemplateRef('moveDialog')
 const copyLinkDialog = useTemplateRef('copyLinkDialog')
 const fileUploadDialog = useTemplateRef('fileUploadDialog')
+const sendEmailDialog = useTemplateRef('sendEmailDialog')
 
 async function triggerCreateFolder() {
   try {
@@ -420,36 +438,21 @@ async function triggerUploadFile() {
   }
 }
 
-const { isConfirmDialogVisible, showConfirmationDialog } = useConfirmationDialog()
-
-async function removeBySelectedKeys() {
+async function triggerSendEmail() {
   try {
-    const entriesToBeRemoved = Object.entries(selectedKeys.value)
-      .filter(([, value]) => !value.partialChecked && value.checked)
-      .toSorted(([key1], [key2]) => key1.length - key2.length)
-    const removedFolderPathes = []
-    for (const [key] of entriesToBeRemoved) {
-      const { data } = getNodeByKey(transformedUIData.value, key)
-      const isAlreadyRemovedWithinFolder = removedFolderPathes.find(
-        (path) => data.path === path || data.path.startsWith(path + '/') // need trailing slash to prevent /test12 from not being removed if we have /test
-      )
-      if (data.type === TYPE_FOLDER) {
-        removedFolderPathes.push(data.path)
-        await removeDirectory(data.path, getGroupIdOrDefault())
-      } else if (!isAlreadyRemovedWithinFolder) {
-        await removeResource(data.id)
-      }
-    }
+    const emailData = await sendEmailDialog.value.show()
+    const resourcesIds = getSelectedResourcesPropertyByKey('id')
+    await shareResources(resourcesIds, emailData)
+    notifications.requestInfo({ type: 'success', code: 'share-resource-success' }, emailData.to)
   } catch (err) {
-    console.error(err)
-    notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
-  } finally {
-    reloadData()
-    selectedKeys.value = {}
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+    }
   }
 }
 
-function getSelectedResourceNames() {
+function getSelectedResourcesPropertyByKey(property = 'id') {
   const entriesToBeRemoved = Object.entries(selectedKeys.value)
     .filter(([, value]) => !value.partialChecked && value.checked)
     .toSorted(([key1], [key2]) => key1.length - key2.length)
@@ -457,17 +460,44 @@ function getSelectedResourceNames() {
   let index = 0
   for (const [selectedKey] of entriesToBeRemoved) {
     const { data } = getNodeByKey(transformedUIData.value, selectedKey)
-    result[index++] = data.name
+    result[index++] = data[property]
   }
-  return result.join(', ')
+  return result.filter((value) => !!value)
 }
+
+const { isConfirmDialogVisible, showConfirmationDialog } = useConfirmationDialog()
 
 function triggerSelectionRemove() {
   showConfirmationDialog({
     header: 'Remove selected resources',
-    message: `Are you sure you want to remove: ${getSelectedResourceNames()}?`,
+    message: `Are you sure you want to remove: ${getSelectedResourcesPropertyByKey('name').join(', ')}?`,
     acceptLabel: 'Remove',
-    accept: removeBySelectedKeys
+    accept: async () => {
+      try {
+        const entriesToBeRemoved = Object.entries(selectedKeys.value)
+          .filter(([, value]) => !value.partialChecked && value.checked)
+          .toSorted(([key1], [key2]) => key1.length - key2.length)
+        const removedFolderPathes = []
+        for (const [key] of entriesToBeRemoved) {
+          const { data } = getNodeByKey(transformedUIData.value, key)
+          const isAlreadyRemovedWithinFolder = removedFolderPathes.find(
+            (path) => data.path === path || data.path.startsWith(path + '/') // need trailing slash to prevent /test12 from not being removed if we have /test
+          )
+          if (data.type === TYPE_FOLDER) {
+            removedFolderPathes.push(data.path)
+            await removeDirectory(data.path, getGroupIdOrDefault())
+          } else if (!isAlreadyRemovedWithinFolder) {
+            await removeResource(data.id)
+          }
+        }
+      } catch (err) {
+        console.error(err)
+        notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+      } finally {
+        reloadData()
+        selectedKeys.value = {}
+      }
+    }
   })
 }
 

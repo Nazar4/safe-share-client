@@ -17,6 +17,10 @@ export async function getResourceByUuid(resourceId, password) {
   return (await api.get(`${API_PREFIX}/resources/public/${resourceId}?${params.toString()}`)).data
 }
 
+export async function shareResources(resourcesIds, shareData) {
+  return (await api.post(`${API_PREFIX}/resources/public/share`, { ...shareData, resourcesIds })).data
+}
+
 export async function copyResourceToAccount(resourceId) {
   return (
     await api.post(`${API_PREFIX}/resources/public/${resourceId}/copy`, null, {

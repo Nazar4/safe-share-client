@@ -29,7 +29,8 @@ export function useNotification() {
     'update-profile-sucess': 'Successfully updated profile',
     'create-group-sucess': (groupName) => `Successfully created group: ${groupName}`,
     'remove-member-sucess': (email) => `Successfully removed member with email: ${email} from workspace`,
-    'make-admin-member-sucess': (email) => `Successfully changed admin rights to member with email: ${email}`
+    'make-admin-member-sucess': (email) => `Successfully changed admin rights to member with email: ${email}`,
+    'share-resource-success': (recepientEmail) => `Successfully sent email with files to: ${recepientEmail}`
   }
   const errorMessages = {
     INVALID_CREDENTIALS: 'Invalid credentials',

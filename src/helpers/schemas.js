@@ -60,4 +60,10 @@ export const workspaceSchema = z.object({
   description: z.string().optional()
 })
 
-export const emailSchema = z.string().email('Please enter a valid email address')
+export const emailSchema = z.string().email('Invalid email format')
+
+export const sendEmailSchema = z.object({
+  to: z.string().email('Invalid email format'),
+  title: z.string().nonempty('Title is required'),
+  message: z.string().nonempty('Title is required')
+})
