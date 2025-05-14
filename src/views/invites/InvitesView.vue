@@ -25,37 +25,37 @@
           <i class="pi" :class="data.isGeneric ? 'pi-check' : 'pi-times'" style="font-size: 1rem"></i>
         </template>
       </Column>
-      <Column field="status.name" header="Status" style="min-width: 10rem" sortable sortField="status.priority">
+      <Column field="status.name" header="Status" style="min-width: 10rem" sortable>
         <template #body="{ data }">
           <Tag :value="data.status.name" :severity="INVITE_STATUS_TO_SEVERITY[data.status.name]" />
         </template>
       </Column>
       <Column field="sendDate" header="Invited at" style="min-width: 12rem" sortable>
         <template #body="{ data }">
-          {{ formatDate(data.createdAt) }}
+          {{ formatDate(data.sendDate) }}
         </template>
       </Column>
       <Column style="min-width: 12rem">
         <template #body="{ data }">
           <div class="action-buttons">
             <Button
+              v-if="showInviteActionButtons(data)"
               icon="pi pi-send"
               label="Resend"
               outlined
               rounded
               severity="secondary"
-              :disabled="data.status.name === 'CANCELED'"
               :aria-expanded="isConfirmDialogVisible"
               :aria-controls="isConfirmDialogVisible ? 'inviteRemove' : null"
-              @click="triggerEventCancellationDialog(data)"
+              @click="handleResendInvite(data)"
             />
             <Button
+              v-if="showInviteActionButtons(data)"
               icon="pi pi-times"
               label="Cancel"
               outlined
               rounded
               severity="danger"
-              :disabled="data.status.name === 'CANCELED'"
               :aria-expanded="isConfirmDialogVisible"
               :aria-controls="isConfirmDialogVisible ? 'inviteRemove' : null"
               @click="triggerEventCancellationDialog(data)"
@@ -111,26 +111,19 @@
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue'
 import { useConfirmationDialog } from '@/composables/useConfirmationDialog.js'
 import { useInviteMemberDialog } from '@/composables/useInviteMemberDialog.js'
-import { INVITE_STATUS_TO_PRIORITY, INVITE_STATUS_TO_SEVERITY } from '@/helpers/constants.js'
+import { useNotification } from '@/composables/useNotifications.js'
+import { INVITE_STATUS_TO_SEVERITY } from '@/helpers/constants.js'
 import { formatDate } from '@/helpers/utils.js'
 import { getUserGroup } from '@/services/groups.js'
-import { getInvitesForUser, updateInvite } from '@/services/invites.js'
+import { getInvitesForUser, resendInvite, updateInvite } from '@/services/invites.js'
 import { useAuthStore } from '@/stores/auth.js'
 import { Button, Column, DataTable, Dialog, InputText, Message, Tag, Toolbar } from 'primevue'
 import { computed, ref, toRef } from 'vue'
 
+const notifications = useNotification()
 const user = toRef(useAuthStore(), 'user', {})
 const group = ref(await getUserGroup(user.value.id).catch(() => null))
-const invites = ref(
-  await getInvitesForUser()
-    .then((invites) =>
-      invites.map((invite) => ({
-        ...invite,
-        status: { ...invite.status, priority: INVITE_STATUS_TO_PRIORITY[invite.status.name] }
-      }))
-    )
-    .catch(() => [])
-)
+const invites = ref(await getInvitesForUser().catch(() => []))
 
 const {
   inviteDialogVisible,
@@ -148,24 +141,44 @@ const pendingInvites = computed(() => {
   return invites.value.filter((invite) => invite?.status?.name === 'PENDING').length
 })
 
+function showInviteActionButtons(invite) {
+  return invite.status.name === 'PENDING'
+}
+
+async function handleResendInvite(invite) {
+  try {
+    const updatedInvite = await resendInvite(invite.inviteId)
+    invites.value = invites.value.map((i) =>
+      i.inviteId === updatedInvite.inviteId ? { ...i, sendDate: updatedInvite.sendDate } : i
+    )
+    notifications.requestInfo({ type: 'success', code: 'invitation-resend-success' }, invite.inviteeEmail)
+  } catch (err) {
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+    }
+  }
+}
+
 async function handleSubmitInvite() {
   try {
     const existingInvite = invites.value.find((invite) => invite.inviteeEmail === email.value)
     if (existingInvite) {
-      const updatedInvite = await updateInvite(existingInvite.inviteId, { sendDate: new Date() })
-      invites.value = invites.value.map((i) =>
-        i.inviteId === updatedInvite.inviteId ? { ...i, sendDate: updateInvite.sendDate } : i
-      )
       closeDialog()
+      notifications.requestInfo({ code: 'invitation-already-sent' }, existingInvite.inviteeEmail)
     } else {
       const newInvite = await submitInvite(group.value)
       if (newInvite) {
         invites.value.push(newInvite)
         closeDialog()
+        notifications.requestInfo({ type: 'success', code: 'invitation-send-success' }, newInvite.inviteeEmail)
       }
     }
-  } catch (error) {
-    console.error(error)
+  } catch (err) {
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+    }
   }
 }
 
@@ -179,8 +192,12 @@ function triggerEventCancellationDialog(invite) {
       try {
         const canceledInvite = await updateInvite(invite.inviteId, { status: 'CANCELED' })
         invites.value = invites.value.map((i) => (i.inviteId === canceledInvite.inviteId ? canceledInvite : i))
+        notifications.requestInfo({ type: 'success', code: 'invitation-cancel-success' }, canceledInvite.inviteeEmail)
       } catch (err) {
-        console.error(err)
+        if (err) {
+          console.error(err)
+          notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+        }
       }
     }
   })
@@ -197,6 +214,7 @@ function triggerEventCancellationDialog(invite) {
   display: flex;
   gap: var(--ss-size-300);
   justify-content: flex-end;
+  min-height: 2.375rem;
 }
 
 .invite-member-dialog {
@@ -206,12 +224,12 @@ function triggerEventCancellationDialog(invite) {
   margin-bottom: var(--ss-size-300);
 }
 
-.input-invalid {
-  border-color: var(--ss-danger-color);
+.input-add-member-invalid {
+  border-color: var(--ss-red-900);
   outline: none;
 }
 
-.input-invalid:focus {
-  box-shadow: 0 0 5px var(--ss-danger-color);
+.input-add-member-invalid:focus {
+  box-shadow: 0 0 5px var(--ss-red-900);
 }
 </style>

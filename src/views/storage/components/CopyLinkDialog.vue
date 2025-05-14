@@ -78,7 +78,7 @@ import { $dt } from '@primevue/themes'
 
 const visible = ref(false)
 const entity = ref(null)
-const resourceLink = computed(() => `${window.location.href}/${entity.value?.resourceId}`)
+const resourceLink = computed(() => `${window.location.href.split('?')[0]}/${entity.value?.resourceId}`)
 const accessedByLink = ref(false)
 const securedByPassword = ref(false)
 const togglePasswordInput = ref(false)

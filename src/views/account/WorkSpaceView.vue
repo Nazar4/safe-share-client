@@ -93,26 +93,26 @@
     <Divider v-if="group" type="dashed" />
     <template v-if="group" #main-content>
       <h3 class="fs-500 fw-semi-bold clr-primary-700 margin-block-400">Add members</h3>
-      <Button label="Invite new member" icon="pi pi-plus" @click="openDialog" />
+      <Button label="Add new member" icon="pi pi-plus" @click="openDialog" />
       <Dialog
         v-model:visible="inviteDialogVisible"
         modal
         :draggable="false"
-        header="Invite new member"
+        header="Add new member"
         :style="{ width: '25rem' }"
         @hide="closeDialog"
       >
-        <div class="invite-member-dialog">
+        <div class="add-member-dialog">
           <Message v-if="isGeneric" severity="error" size="small" variant="simple">
             You are not assigned to group, do you want to send generic invite?
           </Message>
-          <label for="email" class="fw-semi-bold">Enter invitee's email:</label>
+          <label for="email" class="fw-semi-bold">Enter new member's email:</label>
           <InputText
             v-model="email"
             type="email"
             placeholder="Email"
             autocomplete="off"
-            :class="{ 'input-invalid': emailError }"
+            :class="{ 'input-add-member-invalid': emailError }"
             fluid
             @input="validateEmail"
           />
@@ -276,6 +276,22 @@ async function handleSubmitInvite() {
     width: fit-content;
     left: 100%;
     transform: translateX(-100%);
+  }
+}
+
+.add-member-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ss-size-300);
+  margin-bottom: var(--ss-size-300);
+
+  .input-add-member-invalid {
+    border-color: var(--ss-red-900);
+    outline: none;
+  }
+
+  .input-add-member-invalid:focus {
+    box-shadow: 0 0 5px var(--ss-red-900);
   }
 }
 </style>

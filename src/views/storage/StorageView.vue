@@ -98,6 +98,15 @@
           {{ node.data.owner }}
         </template>
       </Column>
+      <Column field="encrypted" header="Encrypted">
+        <template #body="{ node }">
+          <ToggleSwitch
+            v-if="node.data.type !== TYPE_FOLDER && hasAccessToModifyEntity(node.data.id)"
+            :modelValue="node.data.encrypted"
+            @update:modelValue="toggleResourceEncrypted(node.data)"
+          />
+        </template>
+      </Column>
       <Column
         :pt="{
           bodyCellContent: {
@@ -108,17 +117,17 @@
         }"
       >
         <template #body="{ node }">
-          <div :class="{ 'column-action-buttons': hasAccessToActionButtons(node.data.id) }">
+          <div :class="{ 'column-action-buttons': hasAccessToModifyEntity(node.data.id) }">
             <Button type="button" icon="pi pi-download" rounded severity="info" @click="triggerDownload(node.data)" />
             <Button
-              v-if="hasAccessToActionButtons(node.data.id)"
+              v-if="hasAccessToModifyEntity(node.data.id)"
               type="button"
               icon="pi pi-arrows-h"
               rounded
               @click="triggerChangeLocation(node.data)"
             />
             <Button
-              v-if="hasAccessToActionButtons(node.data.id)"
+              v-if="hasAccessToModifyEntity(node.data.id)"
               type="button"
               icon="pi pi-pencil"
               rounded
@@ -126,7 +135,7 @@
               @click="triggerRenameRecord(node.data)"
             />
             <Button
-              v-if="hasAccessToActionButtons(node.data.id)"
+              v-if="hasAccessToModifyEntity(node.data.id)"
               type="button"
               icon="pi pi-trash"
               rounded
@@ -136,7 +145,7 @@
               @click="triggerRecordRemove(node.data)"
             />
             <Button
-              v-if="node.data.type !== TYPE_FOLDER && hasAccessToActionButtons(node.data.id)"
+              v-if="node.data.type !== TYPE_FOLDER && hasAccessToModifyEntity(node.data.id)"
               type="button"
               icon="pi pi-link"
               rounded
@@ -232,13 +241,12 @@ const loading = ref(false)
 const hasSharedStorage = computed(() => user.value?.role?.name !== ROLE_USER)
 const isAdmin = computed(() => user.value.role?.name === ROLE_GROUP_ADMIN)
 
-function hasAccessToActionButtons(resourceId) {
+function hasAccessToModifyEntity(resourceId) {
   const resource = resources.value.find(({ id }) => id === resourceId)
-  if (!resource) {
-    // either admin or personal storage directory
-    return (isSharedStorage.value && isAdmin.value) || !isSharedStorage.value
-  }
-  return resource.creator.id === user.value.id
+  const isPersonalStorage = !isSharedStorage.value
+  const isStorageAdmin = isSharedStorage.value && isAdmin.value
+  const isResourceCreator = resource?.creator?.id === user.value.id
+  return isResourceCreator || isPersonalStorage || isStorageAdmin
 }
 
 const transformedUIData = computed(
@@ -262,7 +270,6 @@ async function fetchResources() {
     loading.value = false
   }
 }
-fetchResources()
 
 function reloadData() {
   fetchResources()
@@ -305,13 +312,22 @@ function toggleStorageType() {
   selectedKeys.value = {}
 }
 
-// function onNodeSelect(node) {
-//   console.log('selected node', node)
-// }
-
-// function onNodeUnselect(node) {
-//   console.log('unselect node', node)
-// }
+async function toggleResourceEncrypted(entity) {
+  try {
+    entity.encrypted = !entity.encrypted
+    await updateResource(entity.id, { encrypted: entity.encrypted })
+    notifications.requestInfo(
+      { type: 'success', code: 'toggle-resource-encrypt-success' },
+      entity.name,
+      entity.encrypted
+    )
+  } catch (err) {
+    if (err) {
+      console.error(err)
+      notifications.requestNotify({ type: 'error', code: err.response?.data?.errorCode })
+    }
+  }
+}
 
 const createDialog = useTemplateRef('createDialog')
 const renameDialog = useTemplateRef('renameDialog')

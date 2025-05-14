@@ -3,8 +3,9 @@
     <Form
       v-slot="$form"
       :resolver="zodResolver(loginSchema)"
-      :validateOnValueUpdate="true"
       :validateOnSubmit="true"
+      :validateOnValueUpdate="false"
+      :validateOnBlur="true"
       class="login-form"
       @submit="onFormSubmit"
     >
@@ -40,7 +41,7 @@
       :style="{ width: '25rem' }"
       @hide="closeDialog"
     >
-      <div class="invite-member-dialog">
+      <div>
         <p class="margin-bottom-400">We'll send you instructions to reset your password and get you back on track.</p>
         <InputText
           v-model="email"

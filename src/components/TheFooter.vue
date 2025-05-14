@@ -11,7 +11,11 @@
         <ul v-for="navItem in navItems" :key="navItem.title" class="footer-nav-list">
           <h3 class="fw-semi-bold fs-400 margin-bottom-400">{{ navItem.title }}</h3>
           <li v-for="link in navItem.links" :key="link.value" class="footer-nav-list-item">
-            <RouterLink :to="link.value">{{ link.name }} </RouterLink>
+            <a v-if="link.external" :href="link.value" target="_blank" rel="noopener noreferrer">
+              <i v-if="link.icon" :class="link.icon"></i>
+              {{ link.name }}
+            </a>
+            <RouterLink v-else :to="link.value">{{ link.name }}</RouterLink>
           </li>
         </ul>
       </nav>
@@ -51,9 +55,9 @@ const navItems = readonly([
   {
     title: 'Follow us',
     links: [
-      { name: 'Facebook', value: '/facebook' },
-      { name: 'Instagram', value: '/instagram' },
-      { name: 'Telegram', value: '/telegram' }
+      { name: 'Facebook', value: 'https://www.facebook.com/safe-share', external: true, icon: 'pi pi-facebook' },
+      { name: 'Instagram', value: 'https://www.instagram.com/safe-share', external: true, icon: 'pi pi-instagram' },
+      { name: 'Twitter', value: 'https://twitter.com/safe-share', external: true, icon: 'pi pi-twitter' }
     ]
   }
 ])

@@ -7,10 +7,11 @@ export const INVITE_STATUS_TO_SEVERITY = {
   CANCELED: 'danger',
   ACCEPTED: 'success'
 }
-export const INVITE_STATUS_TO_PRIORITY = {
-  ACCEPTED: 1,
-  PENDING: 2,
-  CANCELED: 3
+
+export const INVITE_STATUSES = {
+  PENDING: 'PENDING',
+  CANCELED: 'CANCELED',
+  ACCEPTED: 'ACCEPTED'
 }
 
 export const ROLE_TO_SEVERITY = {

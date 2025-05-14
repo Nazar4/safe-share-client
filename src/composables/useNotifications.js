@@ -13,6 +13,10 @@ export function useNotification() {
   }
   const successMessages = {
     'login-sucess': 'Successfully logged in',
+    'invitation-send-success': (email) => `Successfully sent invitation to: ${email}`,
+    'invitation-already-sent': (email) => `The user with this email: ${email} was already invited`,
+    'invitation-cancel-success': (email) => `Canceled invitation to: ${email}`,
+    'invitation-resend-success': (email) => `Successfully resent invitation to: ${email}`,
     'reset-password-sucess': 'Successfully reset password. You can now login with your new password.',
     'reset-password-email-success': 'You have been sent an email with a link to change password.',
     'signup-sucess': 'Successfully created new account',
@@ -21,6 +25,8 @@ export function useNotification() {
     'create-folder-sucess': (name) => `Successfully created folder with name "${name}"`,
     'rename-resource-success': (oldPath, newPath) => `Successfully moved from "${oldPath}" to "${newPath}"`,
     'move-resource-success': (oldName, newName) => `Successfully renamed "${oldName}" to "${newName}"`,
+    'toggle-resource-encrypt-success': (name, encrypted = true) =>
+      `Successfully ${encrypted ? 'encrypted' : 'decrypted'} resource with name: ${name}`,
     'copylink-resource-success': 'Successfully added resource link to clipboard',
     'copykey-resource-success': 'Successfully added resource key to clipboard',
     'copy-resource-success': (name) => `Successfully uploaded resource ${name} to your personal storage`,

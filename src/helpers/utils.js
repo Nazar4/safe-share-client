@@ -24,7 +24,7 @@ export const stripRole = (role = '') => {
 export const formatDate = (dateStr) => {
   const date = new Date(dateStr)
   if (isNaN(date)) {
-    throw new Error('Invalid Date string')
+    return ''
   }
 
   const day = String(date.getDate()).padStart(2, '0')

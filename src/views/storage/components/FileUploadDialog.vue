@@ -43,10 +43,16 @@
             <div v-if="files.length > 0">
               <h3 class="margin-block-400">Pending</h3>
               <div class="upload-card-container">
-                <div v-for="(file, index) of files" :key="file.name + file.type + file.size" class="upload-card">
+                <div
+                  v-for="(file, index) of files"
+                  :key="file.name + file.type + file.size + index"
+                  class="upload-card"
+                >
                   <span class="file-info fw-semi-bold">{{ file.name }}</span>
                   <div>{{ formatFileSize(file.size) }}</div>
                   <Badge value="Pending" severity="warn" size="large" />
+                  <label for="file-encrypted">Encrypt:</label>
+                  <ToggleSwitch v-model="file.encrypted" name="file-encrypted" />
                   <Button
                     icon="pi pi-times"
                     style="margin-left: auto"
@@ -59,10 +65,25 @@
               </div>
             </div>
 
-            <div v-if="uploadedFiles.length > 0">
+            <div v-if="inProgressUploadFiles.length > 0">
+              <h3 class="margin-block-400">In Progress</h3>
+              <div class="upload-card-container">
+                <div
+                  v-for="(file, index) of inProgressUploadFiles"
+                  :key="file.name + file.type + file.size + index"
+                  class="upload-card"
+                >
+                  <span class="file-info fw-semi-bold">{{ file.name }}</span>
+                  <div>{{ formatFileSize(file.size) }}</div>
+                  <Badge value="In Progress" severity="info" size="large" />
+                </div>
+              </div>
+            </div>
+
+            <div v-if="hasSuccessfulUpload">
               <h3 class="margin-block-400">Completed</h3>
               <div class="upload-card-container">
-                <div v-for="({ file, resourceId }, index) of uploadedFiles" :key="resourceId" class="upload-card">
+                <div v-for="{ file, reosurceId } of uploadedFiles" :key="reosurceId" class="upload-card">
                   <span class="file-info fw-semi-bold">{{ file.name }}</span>
                   <div>{{ formatFileSize(file.size) }}</div>
                   <Badge value="Completed" severity="success" size="large" />
@@ -92,8 +113,8 @@
 </template>
 
 <script setup>
-import { ref, defineExpose, computed } from 'vue'
-import { Badge, Button, Dialog, FileUpload, ProgressBar } from 'primevue'
+import { ref, defineExpose, computed, nextTick } from 'vue'
+import { Badge, Button, Dialog, FileUpload, ProgressBar, ToggleSwitch } from 'primevue'
 import { formatFileSize } from '@/helpers/utils.js'
 import { CHUNK_SIZE } from '@/helpers/constants.js'
 import { createResource, removeResource, uploadFile } from '@/services/resources.js'
@@ -105,6 +126,7 @@ const isPersonalUpload = ref(true)
 const isAdminUser = ref(false)
 const uploadProgress = ref(0)
 const uploadedFiles = ref([])
+const inProgressUploadFiles = ref([])
 const hasSuccessfulUpload = computed(() => uploadedFiles.value.length > 0)
 const dialogController = { resolve: null, reject: null }
 
@@ -150,14 +172,19 @@ async function chunkedFileUpload({ files }) {
         name: file.name,
         realFilename: file.name,
         size: file.size,
+        encrypted: file.encrypted,
         isPersonal: isPersonalUpload.value
       })
 
+      inProgressUploadFiles.value.push(file)
+      await nextTick()
       await uploadFileInChunks(file, resource.id)
 
       notifications.requestInfo({ type: 'success', code: 'upload-resource-sucess' }, resource.name)
       uploadProgress.value = 0
+      inProgressUploadFiles.value = []
       uploadedFiles.value.push({ resourceId: resource.id, file })
+      await nextTick()
     } catch (err) {
       console.error('Error during file upload:', err)
       notifications.requestNotify({ type: 'error', code: 'FILE_UPLOAD_ERROR' })
