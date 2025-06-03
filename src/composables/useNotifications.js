@@ -40,7 +40,7 @@ export function useNotification() {
   }
   const errorMessages = {
     INVALID_CREDENTIALS: 'Invalid credentials',
-    USER_EXISTS_ERROR: 'User with given email already exists',
+    ENTITY_EXISTS_ERROR: 'User with given email already exists',
     FILE_UPLOAD_ERROR: 'There was an error during file upload... Please try again later.',
     DOWNLOAD_ERROR: 'There was an error during download... Please try again later.',
     REPEAT_PASSWORD_ERROR: 'Please, use a different password from the one you used before.',

@@ -63,7 +63,7 @@ const routes = [
         component: () => import('@/views/signup/SignupView.vue')
       },
       {
-        path: '/confirm-email',
+        path: 'confirm-email',
         name: ROUTE_NAME_CONFIRM_SIGNUP,
         component: () => import('@/views/signup/ConfirmEmailView.vue')
       }

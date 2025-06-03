@@ -36,6 +36,7 @@ if (useAuthStore().isAuthenticated) {
 const route = useRoute()
 const token = route.query.token
 try {
+  loading.value = true
   if (!token) {
     handleError()
   }
