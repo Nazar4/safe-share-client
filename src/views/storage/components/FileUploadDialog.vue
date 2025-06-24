@@ -179,9 +179,9 @@ async function chunkedFileUpload({ files }) {
       inProgressUploadFiles.value.push(file)
       await nextTick()
       await uploadFileInChunks(file, resource.id)
+      await new Promise(resolve => setTimeout(resolve, 500))
 
       notifications.requestInfo({ type: 'success', code: 'upload-resource-sucess' }, resource.name)
-      uploadProgress.value = 0
       inProgressUploadFiles.value = []
       uploadedFiles.value.push({ resourceId: resource.id, file })
       await nextTick()
